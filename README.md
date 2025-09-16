@@ -2,7 +2,7 @@
 
 This repository contains the Venly SDK plugin for Unreal Engine 5. The plugin in not yet available on the marketplace, so it must be installed as a project plugin. This can easily be achieved by copying the required plugin folders into your project's plugin directory.
 
-The repo consists out of multiple projects, each with their own purpose and specific dependencies. Each of these projects contain a sample level (API Explorer) showcasing some of the functionalities of the SDK.
+The repo consists out of multiple projects, each with their own purpose and specific dependencies.
 
 1. **VenlySDK_UE** : Base Project hosting the Venly SDK plugin source (DevMode)
 2. **VenlySDK_UE_Beamable** : Example project with Beamable as Backend Provider (Beamable)
