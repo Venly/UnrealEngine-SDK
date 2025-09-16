@@ -1,0 +1,51 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+struct FVyCheckHealthPayApiResponse;
+DECLARE_DELEGATE_OneParam(FVyOnCheckHealthPayApiComplete, FVyCheckHealthPayApiResponse);
+
+struct FVyGetCurrenciesResponse;
+DECLARE_DELEGATE_OneParam(FVyOnGetCurrenciesComplete, FVyGetCurrenciesResponse);
+
+struct FVyGetTransakFiatOnRampUrlResponse;
+DECLARE_DELEGATE_OneParam(FVyOnGetTransakFiatOnRampUrlComplete, FVyGetTransakFiatOnRampUrlResponse);
+
+struct FVyGetTransakFiatOffRampUrlResponse;
+DECLARE_DELEGATE_OneParam(FVyOnGetTransakFiatOffRampUrlComplete, FVyGetTransakFiatOffRampUrlResponse);
+
+struct FVyGetRampNetworkFiatOnRampUrlResponse;
+DECLARE_DELEGATE_OneParam(FVyOnGetRampNetworkFiatOnRampUrlComplete, FVyGetRampNetworkFiatOnRampUrlResponse);
+
+struct FVyGetRampNetworkFiatOffRampUrlResponse;
+DECLARE_DELEGATE_OneParam(FVyOnGetRampNetworkFiatOffRampUrlComplete, FVyGetRampNetworkFiatOffRampUrlResponse);
+
+struct FVyGetMoonpayFiatOnRampUrlResponse;
+DECLARE_DELEGATE_OneParam(FVyOnGetMoonpayFiatOnRampUrlComplete, FVyGetMoonpayFiatOnRampUrlResponse);
+
+struct FVyGetMoonpayFiatOffRampUrlResponse;
+DECLARE_DELEGATE_OneParam(FVyOnGetMoonpayFiatOffRampUrlComplete, FVyGetMoonpayFiatOffRampUrlResponse);
+
+struct FVyCheckoutSessionResponse;
+DECLARE_DELEGATE_OneParam(FVyOnCheckoutSessionComplete, FVyCheckoutSessionResponse);
+
+struct FVyUploadIconResponse;
+DECLARE_DELEGATE_OneParam(FVyOnUploadIconComplete, FVyUploadIconResponse);
+
+struct FVyGetDashboardLinkResponse;
+DECLARE_DELEGATE_OneParam(FVyOnGetDashboardLinkComplete, FVyGetDashboardLinkResponse);
+
+struct FVyGetSessionResponse;
+DECLARE_DELEGATE_OneParam(FVyOnGetSessionComplete, FVyGetSessionResponse);
+
+struct FVyCreateWebhookResponse;
+DECLARE_DELEGATE_OneParam(FVyOnCreateWebhookComplete, FVyCreateWebhookResponse);
+
+struct FVyFindWebhooksResponse;
+DECLARE_DELEGATE_OneParam(FVyOnFindWebhooksComplete, FVyFindWebhooksResponse);
+
+struct FVyUpdateWebhookResponse;
+DECLARE_DELEGATE_OneParam(FVyOnUpdateWebhookComplete, FVyUpdateWebhookResponse);
+
+struct FVyGetLineItemsResponse;
+DECLARE_DELEGATE_OneParam(FVyOnGetLineItemsComplete, FVyGetLineItemsResponse);

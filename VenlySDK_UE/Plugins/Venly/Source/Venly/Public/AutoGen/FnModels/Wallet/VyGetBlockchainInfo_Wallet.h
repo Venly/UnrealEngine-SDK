@@ -1,19 +1,20 @@
 #pragma once
-
 #include "Models/VyCoreModels.h"
-#include "AutoGen/Models/Wallet/VyBlockchainInfoDto.h"
-
+#include "Autogen/Models/Wallet/VyBlockchainInfoDto.h"
 #include "VyGetBlockchainInfo_Wallet.generated.h"
 
-
-//RESPONSE [BlockchainInfoDto]
+/**
+* Response Parameters [FVyGetBlockchainInfoResponse]
+*/
 USTRUCT(BlueprintType)
 struct VENLY_API FVyGetBlockchainInfoResponse : public FVyApiResponse
 {
-	GENERATED_BODY();
+	GENERATED_BODY()
 	UPROPERTY(BlueprintReadOnly, Category="Venly") FVyBlockchainInfoDto Result;
 };
 
-//ON COMPLETE DELEGATE
+/**
+* OnComplete Delegate [FVyOnGetBlockchainInfoCompleteBP]
+*/
 UDELEGATE(BlueprintAuthorityOnly)
 DECLARE_DYNAMIC_DELEGATE_OneParam(FVyOnGetBlockchainInfoCompleteBP, FVyGetBlockchainInfoResponse, Result);

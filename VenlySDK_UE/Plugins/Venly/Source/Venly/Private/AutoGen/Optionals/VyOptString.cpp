@@ -1,4 +1,4 @@
-#include "AutoGen/Optionals/VyOptString.h"
+#include "Autogen/Optionals/VyOptString.h"
 #include "VyJsonUtils.h"
 
 FVyOptString::FVyOptString()
@@ -7,7 +7,7 @@ FVyOptString::FVyOptString()
 	IsSet = false;
 }
 
-FVyOptString::FVyOptString(FString Val) : Val(Val)
+FVyOptString::FVyOptString(FString Val): Val(Val)
 {
 	IsSet = true;
 }
@@ -23,7 +23,7 @@ void FVyOptString::Set(const void* Data)
 TSharedPtr<FJsonValue> FVyOptString::GetJsonValue() const
 {
 	if (!IsSet) return Super::GetJsonValue();
-	
+
 	const auto prop = StaticStruct()->FindPropertyByName(TEXT("Val"));
 	return VyJsonUtils::UPropertyToJsonValue(prop, &Val);
 }

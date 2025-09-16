@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Models/VyCoreModels.h"
 #include "Interfaces/IHttpResponse.h"
+#include "Utils/VyLoggerDefines.h"
 
 namespace VyResponseUtils
 {

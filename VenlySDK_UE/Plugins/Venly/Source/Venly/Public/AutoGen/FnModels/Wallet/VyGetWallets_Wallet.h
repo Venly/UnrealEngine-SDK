@@ -1,61 +1,61 @@
 #pragma once
-
 #include "Models/VyCoreModels.h"
-#include "AutoGen/Optionals/VyOptInt.h"
-#include "AutoGen/Optionals/VyOptChain.h"
-#include "AutoGen/Optionals/VyOptBool.h"
-#include "AutoGen/Optionals/VyOptSortOrder.h"
-#include "AutoGen/Optionals/VyOptString.h"
-#include "AutoGen/Models/Wallet/VyWalletDto.h"
-#include "AutoGen/Optionals/VyOptWalletType.h"
-
+#include "Autogen/Optionals/VyOptString.h"
+#include "Autogen/Optionals/VyOptBool.h"
+#include "Autogen/Optionals/VyOptInt.h"
+#include "Autogen/Models/Wallet/VyWalletDto.h"
 #include "VyGetWallets_Wallet.generated.h"
 
-
-/*
-* Optional query to filter the GetWallets endpoint results
+/**
+* Optional Query options to filter the operation results
 */
 USTRUCT(BlueprintType)
 struct VENLY_API FVyQuery_GetWallets : public FVyQuery
 {
-	GENERATED_BODY();
-	/**Filter based on a specific Chain*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptChain Chain;
-	/**Filter based on a specific ClientId*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString ClientId;
-	/**Filter based a specific wallet address*/
+	GENERATED_BODY()
+
+	/** Filter wallets by specific blockchain network */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString Chain;
+	/** Indicates whether or not to include the wallet's of your sub-users in the result. */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptBool IncludeUsers;
+	/** Filter by exact wallet address on the blockchain */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString Address;
-	/**Filter based on the archived state*/
+	/** Include archived wallets in the results (excluded by default) */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptBool Archived;
-	/**Filter based on the linkable state*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptBool Linkable;
-	/**Filter based on a specific WalletType*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptWalletType WalletType;
-	/**Include the wallet balance in the results*/
+	/** Include current balance information in the response (may impact performance) */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptBool IncludeBalance;
-	/**Specify the page number for pagination*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptInt Page;
-	/**Specify the number of results per page*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptInt Size;
-	/**Specify the field to sort the results on*/
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptBool Linkable;
+	/** Filter wallets by user `UUID` */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString UserId;
+	/** The name of the parameter that you want to sort on */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString SortOn;
-	/**Specify the sort order for the results*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptSortOrder SortOrder;
-	/**Filter based on a specific Identifier*/
+	/** Indication to sort in ascending or descending order */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString SortOrder;
+	/** The current page number */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptInt Page;
+	/** The number of items per page */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptInt Size;
+	/** Identifier to fetch a single or group of wallets */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString Identifier;
-	
+	/** Pass the company ID to fetch all the wallets linked to the company. */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString Owner;
+
 	virtual bool HasQueryLUT() const override { return true; }
 	virtual const TMap<FName, FName>& GetQueryLUT() const override;
 };
 
-//RESPONSE [ViewWalletResult]
+/**
+* Response Parameters [FVyGetWalletsResponse]
+*/
 USTRUCT(BlueprintType)
 struct VENLY_API FVyGetWalletsResponse : public FVyApiResponse
 {
-	GENERATED_BODY();
+	GENERATED_BODY()
 	UPROPERTY(BlueprintReadOnly, Category="Venly") TArray<FVyWalletDto> Result;
 };
 
-//ON COMPLETE DELEGATE
+/**
+* OnComplete Delegate [FVyOnGetWalletsCompleteBP]
+*/
 UDELEGATE(BlueprintAuthorityOnly)
 DECLARE_DYNAMIC_DELEGATE_OneParam(FVyOnGetWalletsCompleteBP, FVyGetWalletsResponse, Result);

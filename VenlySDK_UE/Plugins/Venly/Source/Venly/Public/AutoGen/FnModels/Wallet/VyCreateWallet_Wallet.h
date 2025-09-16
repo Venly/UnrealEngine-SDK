@@ -1,39 +1,36 @@
 #pragma once
-
 #include "Models/VyCoreModels.h"
-#include "AutoGen/Optionals/VyOptString.h"
-#include "AutoGen/VyEnums_generated.h"
-#include "AutoGen/Models/Wallet/VyWalletDto.h"
-
+#include "Autogen/Optionals/VyOptString.h"
+#include "Autogen/VyEnums_generated.h"
+#include "Autogen/Models/Wallet/VyWalletDto.h"
 #include "VyCreateWallet_Wallet.generated.h"
 
-
-//REQUEST [CreateWalletRequest]
-/*
-* Request parameters to create a wallet
+/**
+* Request Parameters [FVyCreateWalletRequest]
 */
 USTRUCT(BlueprintType)
 struct VENLY_API FVyCreateWalletRequest : public FVyDTO
 {
 	GENERATED_BODY()
-	/**Identifier of the wallet*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString Identifier;
-	/**Pincode to access the wallet*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Pincode;
-	/**A description for the wallet*/
+
+	/** Human-readable description explaining the wallet's intended purpose or usage context */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString Description;
-	/**The preferred blockchain for the wallet*/
+	/** The blockchain on which to create the wallet */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") EVyChain Chain;
-	/**(read-only) The wallet type, should be "API_WALLET"*/
-	UPROPERTY(BlueprintReadOnly, Category="Venly") FString WalletType{TEXT("API_WALLET")};
-	
+	/** The `UUID` of the user who you want to link this wallet to */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString UserId;
+	/** Optional custom identifier for wallet organization, grouping, or integration with external systems */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString Identifier;
+
 	virtual ~FVyCreateWalletRequest() = default;
 	virtual bool HasPropertyLUT() const override { return true; }
 	virtual const TMap<FName, FName>& GetPropertyLUT() const override;
 };
 
-
-UCLASS(BlueprintType)
+/**
+* Class Reference [UVyCreateWalletRequestRef]
+*/
+UCLASS()
 class VENLY_API UVyCreateWalletRequestRef : public UObject
 {
 	GENERATED_BODY()
@@ -51,14 +48,19 @@ class VENLY_API UVyCreateWalletRequestRef : public UObject
 	UPROPERTY()
 	FVyCreateWalletRequest Data{};
 };
-//RESPONSE [ViewWalletResult]
+
+/**
+* Response Parameters [FVyCreateWalletResponse]
+*/
 USTRUCT(BlueprintType)
 struct VENLY_API FVyCreateWalletResponse : public FVyApiResponse
 {
-	GENERATED_BODY();
+	GENERATED_BODY()
 	UPROPERTY(BlueprintReadOnly, Category="Venly") FVyWalletDto Result;
 };
 
-//ON COMPLETE DELEGATE
+/**
+* OnComplete Delegate [FVyOnCreateWalletCompleteBP]
+*/
 UDELEGATE(BlueprintAuthorityOnly)
 DECLARE_DYNAMIC_DELEGATE_OneParam(FVyOnCreateWalletCompleteBP, FVyCreateWalletResponse, Result);

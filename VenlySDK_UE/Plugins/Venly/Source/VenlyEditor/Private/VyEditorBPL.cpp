@@ -62,7 +62,7 @@ FString UVyEditorBPL::BuildRealmString()
 		TArray<FString> realms;
 		if (editorSettings->HasWalletApiAccess) realms.Add(TEXT("WALLET"));
 		if (editorSettings->HasNftApiAccess) realms.Add(TEXT("NFT"));
-		if (editorSettings->HasMarketApiAccess) realms.Add(TEXT("MARKET"));
+		if (editorSettings->HasPayApiAccess) realms.Add(TEXT("PAY"));
 
 		if (realms.IsEmpty())
 			return TEXT("No Access");

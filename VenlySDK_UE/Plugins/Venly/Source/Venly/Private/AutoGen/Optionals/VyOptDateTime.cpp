@@ -1,4 +1,4 @@
-#include "AutoGen/Optionals/VyOptDateTime.h"
+#include "Autogen/Optionals/VyOptDateTime.h"
 #include "VyJsonUtils.h"
 
 FVyOptDateTime::FVyOptDateTime()
@@ -7,7 +7,7 @@ FVyOptDateTime::FVyOptDateTime()
 	IsSet = false;
 }
 
-FVyOptDateTime::FVyOptDateTime(FDateTime Val) : Val(Val)
+FVyOptDateTime::FVyOptDateTime(FDateTime Val): Val(Val)
 {
 	IsSet = true;
 }
@@ -23,7 +23,7 @@ void FVyOptDateTime::Set(const void* Data)
 TSharedPtr<FJsonValue> FVyOptDateTime::GetJsonValue() const
 {
 	if (!IsSet) return Super::GetJsonValue();
-	
+
 	const auto prop = StaticStruct()->FindPropertyByName(TEXT("Val"));
 	return VyJsonUtils::UPropertyToJsonValue(prop, &Val);
 }

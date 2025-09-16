@@ -1,34 +1,32 @@
 #pragma once
-
 #include "Models/VyCoreModels.h"
-#include "AutoGen/Models/Wallet/VyTransactionResultDto.h"
-#include "AutoGen/VyEnums_generated.h"
-
+#include "Autogen/VyEnums_generated.h"
+#include "Autogen/Optionals/VyOptString.h"
+#include "Autogen/Models/Wallet/VyTransactionResultDto.h"
 #include "VyResubmitTransaction_Wallet.generated.h"
 
-
-//REQUEST [resubmitTransaction]
-/*
-* Request parameters to resubmit a transaction
+/**
+* Request Parameters [FVyResubmitTransactionRequest]
 */
 USTRUCT(BlueprintType)
 struct VENLY_API FVyResubmitTransactionRequest : public FVyDTO
 {
 	GENERATED_BODY()
-	/**The preferred blockchain for the transaction*/
+
+	/** This is the blockchain of the transaction you want to resubmit. */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") EVyChain Chain;
-	/**The hash of the transaction to be resubmitted*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FString TransactionHash;
-	/**Pincode to access the wallet*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Pincode;
-	
+	/** The `transactionHash` which can be found in the response body when you initially executed the transaction. */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString TransactionHash;
+
 	virtual ~FVyResubmitTransactionRequest() = default;
 	virtual bool HasPropertyLUT() const override { return true; }
 	virtual const TMap<FName, FName>& GetPropertyLUT() const override;
 };
 
-
-UCLASS(BlueprintType)
+/**
+* Class Reference [UVyResubmitTransactionRequestRef]
+*/
+UCLASS()
 class VENLY_API UVyResubmitTransactionRequestRef : public UObject
 {
 	GENERATED_BODY()
@@ -46,14 +44,19 @@ class VENLY_API UVyResubmitTransactionRequestRef : public UObject
 	UPROPERTY()
 	FVyResubmitTransactionRequest Data{};
 };
-//RESPONSE [TransactionResult]
+
+/**
+* Response Parameters [FVyResubmitTransactionResponse]
+*/
 USTRUCT(BlueprintType)
 struct VENLY_API FVyResubmitTransactionResponse : public FVyApiResponse
 {
-	GENERATED_BODY();
+	GENERATED_BODY()
 	UPROPERTY(BlueprintReadOnly, Category="Venly") FVyTransactionResultDto Result;
 };
 
-//ON COMPLETE DELEGATE
+/**
+* OnComplete Delegate [FVyOnResubmitTransactionCompleteBP]
+*/
 UDELEGATE(BlueprintAuthorityOnly)
 DECLARE_DYNAMIC_DELEGATE_OneParam(FVyOnResubmitTransactionCompleteBP, FVyResubmitTransactionResponse, Result);

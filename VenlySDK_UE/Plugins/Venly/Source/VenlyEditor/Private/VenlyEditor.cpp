@@ -9,13 +9,12 @@
 #include "EditorUtilityWidgetBlueprint.h"
 #include "LevelEditor.h"
 #include "Utils/VyLoggerDefines.h"
+#include "ToolMenus.h"
 
 #define LOCTEXT_NAMESPACE "FVenlyEditorModule"
 
 void FVenlyEditorModule::StartupModule()
 {
-	// This code will execute after your module is loaded into memory; the exact timing is specified in the .uplugin file per-module
-	//Style = MakeShareable(new FVyCoreStyle());
 	FSlateStyleRegistry::RegisterSlateStyle(FVyCoreStyle::GetRef());
 
 	FVyEditorCommands::Register();
@@ -25,26 +24,92 @@ void FVenlyEditorModule::StartupModule()
 		FExecuteAction::CreateRaw(this, &FVenlyEditorModule::OpenSdkManagerWindow)
 	);
 
-	auto& levelEditorModule = FModuleManager::LoadModuleChecked<FLevelEditorModule>("LevelEditor");
-	const TSharedPtr<FExtender> newToolbarExtender = MakeShareable<FExtender>(new FExtender);
-	newToolbarExtender->AddToolBarExtension("ProjectSettings", EExtensionHook::Before, PluginCommands, FToolBarExtensionDelegate::CreateStatic(&FVenlyEditorModule::AddVenlyButtons));
-	levelEditorModule.GetToolBarExtensibilityManager()->AddExtender(newToolbarExtender);
+	UToolMenus::RegisterStartupCallback(
+		FSimpleMulticastDelegate::FDelegate::CreateRaw(this, &FVenlyEditorModule::RegisterMenus)
+	);
+
+	// Also register immediately if ToolMenus is already initialized (hot reload case)
+	if (UToolMenus::Get())
+	{
+		RegisterMenus();
+	}
+}
+
+void FVenlyEditorModule::RegisterMenus()
+{
+	FToolMenuOwnerScoped OwnerScoped(this);
+
+	// Try user toolbar first, then fallback
+	const TArray<FName> MenuPaths = {
+		FName("LevelEditor.LevelEditorToolBar.User"),
+		FName("LevelEditor.LevelEditorToolBar")
+	};
+
+	for (const FName& MenuPath : MenuPaths)
+	{
+		if (UToolMenu* Toolbar = UToolMenus::Get()->ExtendMenu(MenuPath))
+		{
+			FToolMenuEntry Entry = FToolMenuEntry::InitToolBarButton(
+				FVyEditorCommands::Get().OpenSdkManagerCommand,
+				TAttribute<FText>(),
+				TAttribute<FText>(),
+				FSlateIcon(FVyCoreStyle::GetRef().GetStyleSetName(), "VenlyLogo_Purple")
+			);
+			Entry.SetCommandList(PluginCommands);
+
+			bool bAdded = false;
+
+			if (Toolbar->FindSection("Settings") != nullptr)
+			{
+				FToolMenuSection& SettingsSection = Toolbar->FindOrAddSection("Settings");
+				SettingsSection.AddEntry(Entry);
+				bAdded = true;
+			}
+			else if (Toolbar->FindSection("Plugins") != nullptr)
+			{
+				FToolMenuSection& PluginsSection = Toolbar->FindOrAddSection("Plugins");
+				PluginsSection.AddEntry(Entry);
+				bAdded = true;
+			}
+
+			if (!bAdded)
+			{
+				FToolMenuSection& VenlySection = Toolbar->AddSection("Venly", LOCTEXT("VenlyToolbarSection", "Venly"));
+				VenlySection.AddEntry(Entry);
+			}
+		}
+	}
+
+	// Also add an entry under the main Tools menu as a fallback discovery point
+	if (UToolMenu* ToolsMenu = UToolMenus::Get()->ExtendMenu("LevelEditor.MainMenu.Tools"))
+	{
+		// Insert into the existing "Tools" section so it appears with the core tools
+		FToolMenuSection& ToolsSection = ToolsMenu->FindOrAddSection("Tools");
+		ToolsSection.AddMenuEntry(
+			"Venly_OpenSdkManager_ToolsMenu",
+			LOCTEXT("VenlyToolsLabel", "Venly SDK Manager"),
+			LOCTEXT("VenlyToolsTooltip", "Open the Venly SDK Manager"),
+			FSlateIcon(FVyCoreStyle::GetRef().GetStyleSetName(), "VenlyLogo_Purple"),
+			FUIAction(FExecuteAction::CreateRaw(this, &FVenlyEditorModule::OpenSdkManagerWindow))
+		);
+	}
+
+	UToolMenus::Get()->RefreshAllWidgets();
 }
 
 void FVenlyEditorModule::ShutdownModule()
 {
-	// This function may be called during shutdown to clean up your module.  For modules that support dynamic reloading,
-	// we call this function before unloading the module.
+	if (UToolMenus::Get())
+	{
+		UToolMenus::UnregisterOwner(this);
+	}
+
 	FSlateStyleRegistry::UnRegisterSlateStyle(FVyCoreStyle::GetRef());
 	FVyCoreStyle::Destroy();
 }
 
 void FVenlyEditorModule::OpenSdkManagerWindow() const
 {
-	//const TSoftObjectPtr<UWidgetBlueprint> widgetReference = FSoftObjectPath(TEXT("/Script/Blutility.EditorUtilityWidgetBlueprint'/Venly/Editor/EWBP_VenlyManager.EWBP_VenlyManager'"));
-	//const auto widgetBlueprint = widgetReference.LoadSynchronous();
-
-	//UObject* widgetBlueprint = UEditorAssetLibrary::LoadAsset(FString(TEXT("EditorUtilityWidgetBlueprint'/Venly/Editor/EWBP_VenlyManager.EWBP_VenlyManager'")));
 	const FSoftObjectPath widgetAssetPath(TEXT("EditorUtilityWidgetBlueprint'/Venly/Editor/EWBP_VenlyManager.EWBP_VenlyManager'"));
 	UObject* widgetBlueprint = widgetAssetPath.TryLoad();
 	if (IsValid(widgetBlueprint))
@@ -59,13 +124,6 @@ void FVenlyEditorModule::OpenSdkManagerWindow() const
 	{
 		UE_LOG(LogVenlyEditor, Error, TEXT("Editor Utiltity Blueprint (EWBP_VenlyManger) could not be found..."))
 	}
-}
-
-void FVenlyEditorModule::AddVenlyButtons(FToolBarBuilder& Builder)
-{
-	Builder.AddToolBarButton(FVyEditorCommands::Get().OpenSdkManagerCommand, NAME_None,
-		LOCTEXT("Venly", "Venly"), LOCTEXT("VenlyTooltip", "Opens the Venly SDK Manager"), 
-		FSlateIcon(FName(TEXT("Venly")), FName(TEXT("VenlyLogo_Purple"))));
 }
 
 #undef LOCTEXT_NAMESPACE

@@ -21,15 +21,15 @@ void FVyOptional::Set(const void* Data)
 
 bool FVyOptional::ToString(FString& Value) const
 {
-	const auto Writer = TJsonWriterFactory<>::Create(&Value);
+	const auto Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Value);
 	FJsonSerializer::Serialize(GetJsonValue(), TEXT(""), Writer);
 
-	FRegexMatcher SanitizeRegex{ FRegexPattern{TEXT("^,\\s+\"?([a-zA-Z0-9]+)[\"]?")}, Value };
+	/*FRegexMatcher SanitizeRegex{ FRegexPattern{TEXT("^,\\s+\"?([a-zA-Z0-9]+)[\"]?")}, Value.TrimStart()};
 	if (SanitizeRegex.FindNext())
 	{
 		Value = SanitizeRegex.GetCaptureGroup(1);
 		return !Value.IsEmpty();
-	}
+	}*/
 
-	return false;
+	return !Value.IsEmpty();
 }

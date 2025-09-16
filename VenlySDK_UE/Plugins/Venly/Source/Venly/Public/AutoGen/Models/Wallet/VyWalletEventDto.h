@@ -1,36 +1,31 @@
 #pragma once
 #include "Models/VyCoreModels.h"
-
-#include "AutoGen/VyEnums_generated.h"
+#include "Autogen/VyEnums_generated.h"
 #include "VyWalletEventDto.generated.h"
 
-/*
-* Data structure representing a wallet event
+/**
+* Model [FVyWalletEventDto]
 */
 USTRUCT(BlueprintType)
 struct VENLY_API FVyWalletEventDto : public FVyDTO
 {
 	GENERATED_BODY()
-	/**The timestamp of the event*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FString EventTimestamp;
-	/**The client associated with the event*/
+
+	/** The date-time of the event */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FDateTime EventTimestamp;
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Client;
-	/**The API token associated with the event*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FString ApiToken;
-	/**The type of the wallet event*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") EVyWalletEventType EventType;
-	/**Additional metadata for the event*/
+	/** The event type */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") EVyWalletEventType Type;
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Metadata;
-	/**The ID of the wallet associated with the event*/
+	/** The wallet `UUID` */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FString WalletId;
-	
-	virtual ~FVyWalletEventDto() = default;
-	virtual bool HasPropertyLUT() const override { return true; }
-	virtual const TMap<FName, FName>& GetPropertyLUT() const override;
+
 };
 
-
-UCLASS(BlueprintType)
+/**
+* Class Reference [UVyWalletEventDtoRef]
+*/
+UCLASS()
 class VENLY_API UVyWalletEventDtoRef : public UObject
 {
 	GENERATED_BODY()

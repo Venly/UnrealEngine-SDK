@@ -16,7 +16,7 @@ public:
 private:
 	TSharedPtr<class FUICommandList> PluginCommands;
 	void OpenSdkManagerWindow() const;
-	static void AddVenlyButtons(FToolBarBuilder& Builder);
+	void RegisterMenus();
 
 	//TSharedPtr<FSlateStyleSet> Style;
 };

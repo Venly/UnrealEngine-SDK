@@ -1,1 +1,1 @@
-#include "AutoGen/Models/Wallet/VyBlockchainInfoDto.h"
+#include "Autogen/Models/Wallet/VyBlockchainInfoDto.h"

@@ -27,10 +27,10 @@ namespace VyResponseUtils
 
 		if (Context.ResponseEnveloped)
 		{
-			const auto ErrorField = JsonObject->GetArrayField("errors");
+			const auto ErrorField = JsonObject->GetArrayField(FString("errors"));
 			if (!FJsonObjectConverter::JsonArrayToUStruct(ErrorField, &OutErrors))
 			{
-				CreateResponseErrors(Context, TEXT("Conversion Error"), TEXT("VyBackendCore::ParseResponseError(...) - Failed to convert JsonObject to TArray<FVyResponseError> (envelopped)"), OutErrors);
+				CreateResponseErrors(Context, TEXT("Conversion Error"), TEXT("VyBackendCore::ParseResponseError(...) - Failed to convert JsonObject to TArray<FVyResponseError> (enveloped)"), OutErrors);
 			}
 
 			return;
