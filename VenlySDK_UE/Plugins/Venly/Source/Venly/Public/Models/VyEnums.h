@@ -12,7 +12,7 @@
 //}
 
 UENUM(BlueprintType)
-enum class EVyHttpContentType
+enum class EVyHttpContentType : uint8
 {
 	None,
 	Json,
@@ -20,7 +20,7 @@ enum class EVyHttpContentType
 };
 
 UENUM(BlueprintType)
-enum class EVyRequestState
+enum class EVyRequestState : uint8
 {
 	None,
 	Initiating,
@@ -37,13 +37,14 @@ enum class EVyEnvironment : uint8
 };
 
 UENUM(BlueprintType)
-enum class EVyApiEndpoint
+enum class EVyApiEndpoint : uint8
 {
 	None,
 	Auth,
 	Wallet,
 	Nft,
-	Market,
+	Token,
+	Pay,
 	Extension
 };
 

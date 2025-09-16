@@ -6,6 +6,8 @@
 #include "GameFramework/Actor.h"
 #include "CPP_CreateWalletActor.generated.h"
 
+struct FVyUserAuth;
+
 UCLASS()
 class VENLYSDK_UE_API ACPP_CreateWalletActor : public AActor
 {
@@ -23,4 +25,7 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+private:
+	void CreateVenlyUser() const;
+	void CreateVenlyWallet(const FVyUserAuth& userAuth, const FString& userId) const;
 };

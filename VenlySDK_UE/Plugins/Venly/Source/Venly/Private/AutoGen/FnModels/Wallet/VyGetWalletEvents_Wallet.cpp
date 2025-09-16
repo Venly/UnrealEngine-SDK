@@ -1,1 +1,2 @@
-#include "AutoGen/FnModels/Wallet//VyGetWalletEvents_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetWalletEvents_Wallet.h"
+

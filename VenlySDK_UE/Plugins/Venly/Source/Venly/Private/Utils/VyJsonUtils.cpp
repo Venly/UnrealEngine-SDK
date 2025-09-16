@@ -5,7 +5,17 @@
 
 #include "VyOptional.h"
 #include "VyCoreModels.h"
+#include "Misc/VyJsonToken.h"
 #include "UObject/UnrealTypePrivate.h"
+
+// Property Size compatibility
+#if (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION < 6)
+// UE 5.0 � 5.5
+#define VY_GET_PROPERTY_SIZE(Prop) ((Prop)->ElementSize)
+#else
+// UE 5.6+
+#define VY_GET_PROPERTY_SIZE(Prop) ((Prop)->GetElementSize())
+#endif
 
 namespace VyJsonUtils
 {
@@ -71,6 +81,19 @@ namespace VyJsonUtils
 		const bool bArrayOrSetProperty = Property->IsA<FArrayProperty>() || Property->IsA<FSetProperty>();
 		const bool bJsonArray = JsonValue->Type == EJson::Array;
 
+		// Special-case: allow array JSON to map into a scalar FVyJsonToken struct
+		if (bJsonArray)
+		{
+			if (FStructProperty* TokenStructProp = CastField<FStructProperty>(Property))
+			{
+				if (TokenStructProp->Struct->IsChildOf(FVyJsonToken::StaticStruct()))
+				{
+					FVyJsonToken* Token = static_cast<FVyJsonToken*>(OutValue);
+					return Token->SetFromJsonValue(JsonValue);
+				}
+			}
+		}
+
 		if (!bJsonArray)
 		{
 			if (bArrayOrSetProperty)
@@ -130,7 +153,7 @@ namespace VyJsonUtils
 		const int32 ItemsToRead = FMath::Clamp(ArrayValue.Num(), 0, Property->ArrayDim);
 		for (int Index = 0; Index != ItemsToRead; ++Index)
 		{
-			if (!ConvertScalarJsonValueToFPropertyWithContainer(ArrayValue[Index], Property, static_cast<char*>(OutValue) + Index * Property->ElementSize, ContainerStruct, Container, CheckFlags, SkipFlags, bStrictMode, OutFailReason))
+			if (!ConvertScalarJsonValueToFPropertyWithContainer(ArrayValue[Index], Property, static_cast<char*>(OutValue) + Index * VY_GET_PROPERTY_SIZE(Property), ContainerStruct, Container, CheckFlags, SkipFlags, bStrictMode, OutFailReason))
 			{
 				return false;
 			}
@@ -301,6 +324,75 @@ namespace VyJsonUtils
 	bool UStructToJsonAttributes(const UStruct* StructDefinition, const void* Struct,
 		TMap<FString, TSharedPtr<FJsonValue>>& OutJsonAttributes, int64 CheckFlags, int64 SkipFlags)
 	{
+		// Handle Variant DTOs by flattening the active variant struct
+		if (StructDefinition->IsChildOf(FVyVariantDTO::StaticStruct()))
+		{
+			const FProperty* VariantTypeProp = StructDefinition->FindPropertyByName(TEXT("VariantType"));
+			if (!VariantTypeProp)
+			{
+				UE_LOG(LogJson, Error, TEXT("UStructToJsonAttributes - Variant struct missing VariantType"))
+				return false;
+			}
+
+			FString VariantEnumName;
+			if (const FEnumProperty* EnumProp = CastField<FEnumProperty>(VariantTypeProp))
+			{
+				const void* EnumPtr = VariantTypeProp->ContainerPtrToValuePtr<uint8>(Struct);
+				const UEnum* EnumDef = EnumProp->GetEnum();
+				const int64 EnumValue = EnumProp->GetUnderlyingProperty()->GetSignedIntPropertyValue(EnumPtr);
+				VariantEnumName = EnumDef->GetAuthoredNameStringByValue(EnumValue);
+			}
+
+			auto ToPascalFromScreaming = [](const FString& In)->FString
+			{
+				TArray<FString> Parts;
+				In.ToLower().ParseIntoArray(Parts, TEXT("_"), true);
+				FString Out;
+				for (const FString& P : Parts)
+				{
+					if (P.Len() == 0) continue;
+					FString Pc = P;
+					Pc[0] = FChar::ToUpper(Pc[0]);
+					Out += Pc;
+				}
+				return Out;
+			};
+
+			const FString ActiveFieldName = ToPascalFromScreaming(VariantEnumName);
+			const FProperty* ActiveProp = StructDefinition->FindPropertyByName(*ActiveFieldName);
+			if (!ActiveProp)
+			{
+				UE_LOG(LogJson, Error, TEXT("UStructToJsonAttributes - Variant active property '%s' not found"), *ActiveFieldName)
+				return false;
+			}
+
+			if (const FStructProperty* StructProp = CastField<FStructProperty>(ActiveProp))
+			{
+				if (StructProp->Struct->IsChildOf(FVyOptional::StaticStruct()))
+				{
+					const FVyOptional* Opt = ActiveProp->ContainerPtrToValuePtr<FVyOptional>(Struct);
+					const TSharedPtr<FJsonValue> JsonValue = Opt->GetJsonValue();
+					if (!JsonValue.IsValid())
+					{
+						UE_LOG(LogJson, Error, TEXT("UStructToJsonAttributes - Active variant optional is not set"))
+						return false;
+					}
+
+					if (JsonValue->Type == EJson::Object)
+					{
+						OutJsonAttributes = JsonValue->AsObject()->Values;
+						return true;
+					}
+
+					OutJsonAttributes.Add(ActiveFieldName, JsonValue);
+					return true;
+				}
+			}
+
+			UE_LOG(LogJson, Error, TEXT("UStructToJsonAttributes - Active variant property is not an FVyOptional struct"))
+			return false;
+		}
+
 		if (SkipFlags == 0)
 		{
 			// If we have no specified skip flags, skip deprecated, transient and skip serialization by default when writing
@@ -654,6 +746,20 @@ namespace VyJsonUtils
 					}
 				}
 			}
+			else if (StructProperty->Struct->IsChildOf(FVyJsonToken::StaticStruct()))
+			{
+				FVyJsonToken* Token = static_cast<FVyJsonToken*>(OutValue);
+				if (!Token->SetFromJsonValue(JsonValue))
+				{
+					UE_LOG(LogJson, Error, TEXT("JsonValueToUProperty - Unable to import JSON into FVyJsonToken for property %s"), *Property->GetAuthoredName());
+					if (OutFailReason)
+					{
+						*OutFailReason = FText::Format(FText::FromString(TEXT("Unable to import JSON into FVyJsonToken for property {0}")), FText::FromString(Property->GetAuthoredName()));
+					}
+					return false;
+				}
+				return true;
+			}
 			else if (JsonValue->Type == EJson::Object)
 			{
 				TSharedPtr<FJsonObject> Obj = JsonValue->AsObject();
@@ -793,13 +899,11 @@ namespace VyJsonUtils
 					}
 				}
 
-				UObject* createdObj = StaticAllocateObject(PropertyClass, Outer, NAME_None, EObjectFlags::RF_NoFlags, EInternalObjectFlags::None, false);
-				(*PropertyClass->ClassConstructor)(FObjectInitializer(createdObj, PropertyClass->ClassDefaultObject, EObjectInitializerOptions::None));
-
-				ObjectProperty->SetObjectPropertyValue(OutValue, createdObj);
+				UObject* CreatedObj = NewObject<UObject>(Outer, PropertyClass, NAME_None, RF_NoFlags);
+				ObjectProperty->SetObjectPropertyValue(OutValue, CreatedObj);
 
 				check(Obj.IsValid()); // should not fail if Type == EJson::Object
-				if (!JsonAttributesToUStructWithContainer(Obj->Values, PropertyClass, createdObj, PropertyClass, createdObj, CheckFlags & (~CPF_ParmFlags), SkipFlags, bStrictMode, OutFailReason))
+				if (!JsonAttributesToUStructWithContainer(Obj->Values, PropertyClass, CreatedObj, PropertyClass, CreatedObj, CheckFlags & (~CPF_ParmFlags), SkipFlags, bStrictMode, OutFailReason))
 				{
 					UE_LOG(LogJson, Error, TEXT("JsonValueToUProperty - Unable to import JSON object into %s property %s"), *PropertyClass->GetAuthoredName(), *Property->GetAuthoredName());
 					if (OutFailReason)
@@ -965,7 +1069,12 @@ namespace VyJsonUtils
 		{
 			UScriptStruct::ICppStructOps* TheCppStructOps = StructProperty->Struct->GetCppStructOps();
 			// Intentionally exclude the JSON Object wrapper, which specifically needs to export JSON in an object representation instead of a string
-			if (StructProperty->Struct != FJsonObjectWrapper::StaticStruct() && TheCppStructOps && TheCppStructOps->HasExportTextItem())
+			if (StructProperty->Struct->IsChildOf(FVyJsonToken::StaticStruct()))
+			{
+				const FVyJsonToken& Token = *static_cast<const FVyJsonToken*>(Value);
+				return Token.ToJsonValue();
+			}
+			else if (StructProperty->Struct != FJsonObjectWrapper::StaticStruct() && TheCppStructOps && TheCppStructOps->HasExportTextItem())
 			{
 				FString OutValueStr;
 				TheCppStructOps->ExportTextItem(OutValueStr, Value, nullptr, nullptr, PPF_None, nullptr);
@@ -1029,7 +1138,7 @@ namespace VyJsonUtils
 		TArray< TSharedPtr<FJsonValue> > Array;
 		for (int Index = 0; Index != Property->ArrayDim; ++Index)
 		{
-			Array.Add(ConvertScalarFPropertyToJsonValue(Property, (char*)Value + Index * Property->ElementSize, CheckFlags, SkipFlags, OuterProperty));
+			Array.Add(ConvertScalarFPropertyToJsonValue(Property, (char*)Value + Index * VY_GET_PROPERTY_SIZE(Property), CheckFlags, SkipFlags, OuterProperty));
 		}
 		return MakeShared<FJsonValueArray>(Array);
 	}

@@ -27,7 +27,7 @@ void UVySettingsAuthWidget::TryAuthenticate(const FString& ClientId, const FStri
 			if(Response.Success)
 			{
 				const auto editorSettings = GetMutableDefault<UVyEditorSettings>();
-				VyUtils::ParseJWT(Response.Result.Token, editorSettings->HasWalletApiAccess, editorSettings->HasNftApiAccess, editorSettings->HasMarketApiAccess);
+				VyUtils::ParseJWT(Response.Result.Token, editorSettings->HasWalletApiAccess, editorSettings->HasNftApiAccess, editorSettings->HasPayApiAccess);
 				editorSettings->SaveConfig();
 			}
 

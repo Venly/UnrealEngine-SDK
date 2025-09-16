@@ -1,270 +1,426 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "VyNode_Api.h"
 #include "BlueprintActionDatabaseRegistrar.h"
 #include "BlueprintNodeSpawner.h"
 #include "EdGraphSchema_K2.h"
-
 #include "K2NodeUtils.h"
 #include "K2Node_CallFunction.h"
 #include "K2Node_Event.h"
 #include "K2Node_BreakStruct.h"
 #include "KismetCompiler.h"
 #include "EdGraph/EdGraphSchema.h"
+#include "VyNodeConstants.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogVyNode, Log, NoLogging);
 
 #define LOCTEXT_NAMESPACE "VyNode_Api"
-#define CHECK_PIN_CONNECTION(pinResponse) check(!pinResponse.IsFatal())
+
+
+//////////////////////////////////////////////////////////////////////////
+// Virtual Interface Implementation
+//////////////////////////////////////////////////////////////////////////
 
 UClass* UVyNode_Api::GetApiClass() const
 {
-	ensure(false);
-	return UClass::StaticClass();
+    ensure(false);
+    return UClass::StaticClass();
 }
 
 UScriptStruct* UVyNode_Api::GetResponseType() const
 {
-	ensure(false);
-	return nullptr;
+    ensure(false);
+    return nullptr;
 }
 
 FName UVyNode_Api::GetSelfFunctionName() const
 {
-	ensure(false);
-	return NAME_Unknown;
+    ensure(false);
+    return NAME_Unknown;
 }
 
 FName UVyNode_Api::GetRequestFunctionName() const
 {
-	ensure(false);
-	return NAME_Unknown;
+    ensure(false);
+    return NAME_Unknown;
 }
 
 FName UVyNode_Api::GetOnSuccessDelegateName() const
 {
-	return OP_ExecuteRequest_OnSuccess;
+    return OP_ExecuteRequest_OnSuccess;
 }
 
 FName UVyNode_Api::GetOnFailedDelegateName() const
 {
-	return OP_ExecuteRequest_OnFail;
+    return OP_ExecuteRequest_OnFail;
 }
 
 FName UVyNode_Api::GetOnCompleteDelegateName() const
 {
-	ensure(false);
-	return NAME_OnCompleteNULL;
+    ensure(false);
+    return NAME_OnCompleteNULL;
 }
 
 FName UVyNode_Api::GetApiName() const
 {
-	ensure(false);
-	return NAME_Unknown;
+    ensure(false);
+    return NAME_Unknown;
 }
 
 FName UVyNode_Api::GetAuthoredName() const
 {
-	return GetSelfFunctionName();
+    return GetSelfFunctionName();
 }
+
+//////////////////////////////////////////////////////////////////////////
+// Node Configuration and Appearance
+//////////////////////////////////////////////////////////////////////////
 
 FSlateIcon UVyNode_Api::GetIconAndTint(FLinearColor& OutColor) const
 {
-	const auto Icon = Super::GetIconAndTint(OutColor);
-	OutColor = FLinearColor::FromSRGBColor(FColor::FromHex("#AF48FF"));
-	return FSlateIcon(TEXT("Venly"), "VenlyLogoIcon_White");
+    Super::GetIconAndTint(OutColor);
+    OutColor = VyNodeConstants::COLOR_IconTint;
+    return FSlateIcon(VyNodeConstants::STYLE_Venly, VyNodeConstants::ICON_VenlyLogo);
 }
 
 FLinearColor UVyNode_Api::GetNodeTitleColor() const
 {
-	return FLinearColor::FromSRGBColor(FColor::FromHex("#7927FF"));
+    return VyNodeConstants::COLOR_NodeTitle;
 }
 
 FName UVyNode_Api::GetCornerIcon() const
 {
-	//return FName("Venly.VenlyLogo_Purple");
-	return FName("Graph.Latent.LatentIcon");
+    return VyNodeConstants::ICON_LatentIcon;
 }
 
 void UVyNode_Api::GetMenuActions(FBlueprintActionDatabaseRegistrar& ActionRegistrar) const
 {
-	Super::GetMenuActions(ActionRegistrar);
+    Super::GetMenuActions(ActionRegistrar);
 
-	UClass* ActionKey = GetClass();
-	if (ActionRegistrar.IsOpenForRegistration(ActionKey))
-	{
-		UBlueprintNodeSpawner* NodeSpawner = UBlueprintNodeSpawner::Create(GetClass());
-		check(NodeSpawner != nullptr);
-
-		ActionRegistrar.AddBlueprintAction(ActionKey, NodeSpawner);
-	}
+    UClass* ActionKey = GetClass();
+    if (ActionRegistrar.IsOpenForRegistration(ActionKey))
+    {
+        UBlueprintNodeSpawner* NodeSpawner = UBlueprintNodeSpawner::Create(GetClass());
+        if (!ensure(NodeSpawner != nullptr))
+        {
+            return;
+        }
+        ActionRegistrar.AddBlueprintAction(ActionKey, NodeSpawner);
+    }
 }
 
 FText UVyNode_Api::GetMenuCategory() const
 {
-	return FText::FromString(FString::Printf(TEXT("Venly | %s"), *GetApiName().ToString()));
+    return FText::FromString(FString::Printf(TEXT("Venly | %s"), *GetApiName().ToString()));
 }
 
 FText UVyNode_Api::GetNodeTitle(ENodeTitleType::Type TitleType) const
 {
-	return FText::FromString(FString::Printf(TEXT("[%s API] %s"), *GetApiName().ToString(), *GetAuthoredName().ToString()));
+    return FText::FromString(FString::Printf(TEXT("[%s API] %s"), *GetApiName().ToString(), *GetAuthoredName().ToString()));
 }
+
+//////////////////////////////////////////////////////////////////////////
+// Pin Management
+//////////////////////////////////////////////////////////////////////////
 
 void UVyNode_Api::AllocateDefaultPins()
 {
-	Super::AllocateDefaultPins();
-
-	//INPUT
-	CreateInputPins();
-
-	//OUTPUT
-	CreateOutputPins();
+    Super::AllocateDefaultPins();
+    CreateInputPins();
+    CreateOutputPins();
 }
 
 void UVyNode_Api::CreateInputPins()
 {
-	const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
+    UE_LOG(LogVyNode, Verbose, TEXT("Creating input pins for node %s"), *GetAuthoredName().ToString());
+    
+    const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
+    CreatePin(EGPD_Input, UEdGraphSchema_K2::PC_Exec, UEdGraphSchema_K2::PN_Execute);
 
-	//Root Execute
-	CreatePin(EGPD_Input, UEdGraphSchema_K2::PC_Exec, UEdGraphSchema_K2::PN_Execute);
+    // Get request function parameters
+    UFunction* RequestFunction = GetApiClass()->FindFunctionByName(GetRequestFunctionName());
+    if (!RequestFunction)
+    {
+        UE_LOG(LogVyNode, Error, TEXT("Failed to find request function '%s' on '%s'"), 
+            *GetRequestFunctionName().ToString(), *GetApiClass()->GetName());
+        return;
+    }
 
-	//RequestFunction Pins
-	RequestFunctionPinNames.Reset();
-	const auto RequestFunction = GetApiClass()->FindFunctionByName(GetRequestFunctionName());
-
-	for(TFieldIterator<FProperty> PropIt(RequestFunction); PropIt && (PropIt->PropertyFlags & CPF_Parm); ++PropIt)
-	{
-		const FProperty* Param = *PropIt;
-		if (!Param || IgnoreInputPinPredicate(this, Param)) continue;
-
-		const auto paramClass = Param->GetClass();
-		if(paramClass != nullptr) UE_LOG(LogTemp, Log, TEXT("PARAM(%s) Param Class=%s"),*Param->GetName(), *paramClass->GetName())
-		else UE_LOG(LogTemp, Log, TEXT("PARAM(%s) Param Class=NULL"), *Param->GetName())
-
-		UEdGraphPin* Pin = CreatePin(EGPD_Input, NAME_None, Param->GetFName());
-		K2Schema->ConvertPropertyToPinType(Param, Pin->PinType);
-		K2Schema->SetPinAutogeneratedDefaultValueBasedOnType(Pin);
-		UK2Node_CallFunction::GeneratePinTooltipFromFunction(*Pin, RequestFunction);
-		RequestFunctionPinNames.Add(Pin->GetName());
-	}
+    // Create pins for each parameter
+    RequestFunctionPinNames.Reset();
+    CreatePinsForFunction(RequestFunction, EGPD_Input, RequestFunctionPinNames);
 }
 
 void UVyNode_Api::CreateOutputPins()
 {
-	const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
+    UE_LOG(LogVyNode, Verbose, TEXT("Creating output pins for node %s"), *GetAuthoredName().ToString());
+    
+    const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
 
-	CreatePin(EGPD_Output, UEdGraphSchema_K2::PC_Exec, UEdGraphSchema_K2::PN_Then);
-	CreatePin(EGPD_Output, UEdGraphSchema_K2::PC_Exec, OP_ExecuteRequest_OnComplete);
-	CreatePin(EGPD_Output, UEdGraphSchema_K2::PC_Exec, OP_ExecuteRequest_OnSuccess);
-	CreatePin(EGPD_Output, UEdGraphSchema_K2::PC_Exec, OP_ExecuteRequest_OnFail);
+    // Create execution pins
+    CreatePin(EGPD_Output, UEdGraphSchema_K2::PC_Exec, UEdGraphSchema_K2::PN_Then);
+    CreatePin(EGPD_Output, UEdGraphSchema_K2::PC_Exec, OP_ExecuteRequest_OnComplete);
+    CreatePin(EGPD_Output, UEdGraphSchema_K2::PC_Exec, OP_ExecuteRequest_OnSuccess);
+    CreatePin(EGPD_Output, UEdGraphSchema_K2::PC_Exec, OP_ExecuteRequest_OnFail);
 
-	//Response Pins
-	ResponseParamPinNames.Reset();
-	const auto ResponseType = GetResponseType();
+    // Create response pins
+    ResponseParamPinNames.Reset();
+    UScriptStruct* ResponseType = GetResponseType();
+    if (!ResponseType)
+    {
+        UE_LOG(LogVyNode, Error, TEXT("Failed to get response type for node %s"), *GetAuthoredName().ToString());
+        return;
+    }
 
-	for (TFieldIterator<FProperty> PropIt(ResponseType); PropIt; ++PropIt)
-	{
-		const FProperty* Param = *PropIt;
-		if (!Param) continue;
-
-		UEdGraphPin* Pin = CreatePin(EGPD_Output, NAME_None, Param->GetFName());
-		K2Schema->ConvertPropertyToPinType(Param, Pin->PinType);
-		K2Schema->SetPinAutogeneratedDefaultValueBasedOnType(Pin);
-		ResponseParamPinNames.Add(Pin->GetName());
-	}
+    CreatePinsForStruct(ResponseType, EGPD_Output, ResponseParamPinNames);
 }
 
-void UVyNode_Api::CreateOutputEventConnection(FKismetCompilerContext& CompilerContext, const FName& EventName, const UK2Node_CallFunction* EventCallFunctionNode, const UK2Node_Event* OutputEventNode)
+void UVyNode_Api::CreatePinsForFunction(UFunction* InFunction, EEdGraphPinDirection Direction, TArray<FString>& OutPinNames)
 {
-	const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
+    const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
+    
+    for (TFieldIterator<FProperty> PropIt(InFunction); PropIt && (PropIt->PropertyFlags & CPF_Parm); ++PropIt)
+    {
+        const FProperty* Param = *PropIt;
+        if (!Param || IgnoreInputPinPredicate(this, Param)) 
+            continue;
+            
+        UEdGraphPin* Pin = CreatePin(Direction, NAME_None, Param->GetFName());
+        K2Schema->ConvertPropertyToPinType(Param, Pin->PinType);
+        K2Schema->SetPinAutogeneratedDefaultValueBasedOnType(Pin);
+        
+        if (Direction == EGPD_Input)
+        {
+            UK2Node_CallFunction::GeneratePinTooltipFromFunction(*Pin, InFunction);
+        }
+        
+        OutPinNames.Add(Pin->GetName());
+    }
+}
 
-	const auto RootOnCompletePin = this->FindPin(EventName, EGPD_Output);
-	const auto CallRequestFunctionDelegatePin = EventCallFunctionNode->FindPinChecked(EventName, EGPD_Input);
-	const auto OnEventNodeExecPin = OutputEventNode->FindPin(UEdGraphSchema_K2::PN_Then);
-	const auto OnEventDelegatePin = OutputEventNode->FindPinChecked(OutputEventNode->DelegateOutputName);
+void UVyNode_Api::CreatePinsForStruct(UScriptStruct* InStruct, EEdGraphPinDirection Direction, TArray<FString>& OutPinNames)
+{
+    const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
+    
+    for (TFieldIterator<FProperty> PropIt(InStruct); PropIt; ++PropIt)
+    {
+        const FProperty* Param = *PropIt;
+        if (!Param) continue;
 
-	CHECK_PIN_CONNECTION(CompilerContext.MovePinLinksToIntermediate(*RootOnCompletePin, *OnEventNodeExecPin))
-	check(K2Schema->TryCreateConnection(OnEventDelegatePin, CallRequestFunctionDelegatePin))
+        UEdGraphPin* Pin = CreatePin(Direction, NAME_None, Param->GetFName());
+        K2Schema->ConvertPropertyToPinType(Param, Pin->PinType);
+        K2Schema->SetPinAutogeneratedDefaultValueBasedOnType(Pin);
+        OutPinNames.Add(Pin->GetName());
+    }
 }
 
 bool UVyNode_Api::IgnoreInputPinPredicate(const UEdGraphNode* CustomNode, const FProperty* Param)
 {
-	// We ignore all delegate types that start with On (OnSuccess, OnError, OnComplete)
-	const bool bIsResponseDelegate = Param->GetFName().ToString().StartsWith(TEXT("On"));
+    // Ignore delegate types that start with On (OnSuccess, OnError, OnComplete)
+    const bool bIsResponseDelegate = Param->GetFName().ToString().StartsWith(VyNodeConstants::PREFIX_OnDelegate);
 
-	// We ignore all Output parameters because we create these by hand.
-	const bool bIsOutputParam = !(!Param->HasAnyPropertyFlags(CPF_OutParm) || Param->HasAnyPropertyFlags(CPF_ReferenceParm));
+    // Ignore output parameters (we create these by hand)
+    const bool bIsOutputParam = !(!Param->HasAnyPropertyFlags(CPF_OutParm) || Param->HasAnyPropertyFlags(CPF_ReferenceParm));
 
-	//// We also ignore duplicated pin names. This is by design for now --- TODO: We need to resolve name collisions differently as this can easily hide bugs.
-	//const UEdGraphPin* EdGraphPin = CustomNode->FindPin(Param->GetFName());
-
-	// Any of these are true, and the param doesn't become an input pin.
-	return bIsResponseDelegate || bIsOutputParam; // || EdGraphPin;
+    return bIsResponseDelegate || bIsOutputParam;
 }
+
+//////////////////////////////////////////////////////////////////////////
+// Node Expansion and Compilation
+//////////////////////////////////////////////////////////////////////////
 
 void UVyNode_Api::ExpandNode(FKismetCompilerContext& CompilerContext, UEdGraph* SourceGraph)
 {
-	Super::ExpandNode(CompilerContext, SourceGraph);
+    Super::ExpandNode(CompilerContext, SourceGraph);
 
-	const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
-
-	//Intermediate Nodes
-	const UK2Node_CallFunction* CallGetSubsystem = K2NodeUtils::CreateCallFunctionNode(this, CompilerContext, SourceGraph, GetSelfFunctionName(), GetApiClass());
-	const UK2Node_CallFunction* CallRequestFunction = K2NodeUtils::CreateCallFunctionNode(this, CompilerContext, SourceGraph, GetRequestFunctionName(), GetApiClass());
-
-	const UK2Node_Event* OnSuccessEventNode = K2NodeUtils::CreateEventNodeForDelegate(this, CompilerContext, SourceGraph, GetOnSuccessDelegateName().ToString());
-	const UK2Node_Event* OnFailedEventNode = K2NodeUtils::CreateEventNodeForDelegate(this, CompilerContext, SourceGraph, GetOnFailedDelegateName().ToString());
-	const UK2Node_Event* OnCompleteEventNode = K2NodeUtils::CreateEventNodeForDelegate(this, CompilerContext, SourceGraph, GetOnCompleteDelegateName().ToString());
-
-	//Relevant Pins
-	const auto RootExecutionPin = K2Schema->FindExecutionPin(*this, EGPD_Input);
-	if (RootExecutionPin->LinkedTo.Num() > 1)
-		CompilerContext.MessageLog.Error(TEXT("@@ has more than one input. Not supported."), this);
-
-	const auto RootThenPin = this->GetThenPin();
-
-	//Set CallRequestFunction Target
-	const auto CallSubsystemReturnPin = CallGetSubsystem->GetReturnValuePin();
-	const auto CallRequestSelfPin = K2Schema->FindSelfPin(*CallRequestFunction, EGPD_Input);
-	check(K2Schema->TryCreateConnection(CallSubsystemReturnPin, CallRequestSelfPin));
-
-	//Set CallRequestFunction Parameters
-	for(const auto InputPinName : RequestFunctionPinNames)
-	{
-		if(const auto FunctionPin = CallRequestFunction->FindPin(InputPinName))
-		{
-			const auto RootInputPin = FindPin(InputPinName);
-			CHECK_PIN_CONNECTION(CompilerContext.MovePinLinksToIntermediate(*RootInputPin, *FunctionPin));
-		}
-	}
-
-	//Set CallRequestFunction OnComplete
-	CreateOutputEventConnection(CompilerContext, OP_ExecuteRequest_OnComplete, CallRequestFunction, OnCompleteEventNode);
-	const auto IntermediateResponsePin = OnCompleteEventNode->FindPin(TEXT("Result"));
-	const UK2Node_BreakStruct* BreakResponseNode = K2NodeUtils::CreateBreakStructNode(this, CompilerContext, SourceGraph, K2Schema, GetResponseType(), IntermediateResponsePin);
-
-	//Set Response Parameters
-	for (const auto ResponsePinName : ResponseParamPinNames)
-	{
-		if (const auto FunctionPin = BreakResponseNode->FindPin(ResponsePinName, EGPD_Output))
-		{
-			const auto RootInputPin = FindPin(ResponsePinName, EGPD_Output);
-			CHECK_PIN_CONNECTION(CompilerContext.MovePinLinksToIntermediate(*RootInputPin, *FunctionPin));
-		}
-	}
-
-	//Set CallRequestFunction OnSuccess
- 	CreateOutputEventConnection(CompilerContext, OP_ExecuteRequest_OnSuccess, CallRequestFunction, OnSuccessEventNode);
-
-	//Set CallRequestFunction OnFail
-	CreateOutputEventConnection(CompilerContext, OP_ExecuteRequest_OnFail, CallRequestFunction, OnFailedEventNode);
-
-	//Call Request Function & Continue Flow
-	const auto CallRequestExecutionPin = CallRequestFunction->GetExecPin();
-	const auto CallRequestThenPin = CallRequestFunction->GetThenPin();
-
-	CHECK_PIN_CONNECTION(CompilerContext.MovePinLinksToIntermediate(*RootExecutionPin, *CallRequestExecutionPin));
-	CHECK_PIN_CONNECTION(CompilerContext.MovePinLinksToIntermediate(*RootThenPin, *CallRequestThenPin));
-
-	this->BreakAllNodeLinks();
+    // Create core function calls
+    UK2Node_CallFunction* SubsystemNode = CreateSubsystemNode(CompilerContext, SourceGraph);
+    if (!SubsystemNode) return;
+    
+    UK2Node_CallFunction* RequestNode = CreateRequestNode(CompilerContext, SourceGraph, SubsystemNode);
+    if (!RequestNode) return;
+    
+    // Create event handlers
+    if (!CreateEventHandlers(CompilerContext, SourceGraph, RequestNode))
+        return;
+    
+    // Wire up execution flow
+    if (!ConnectExecutionFlow(CompilerContext, RequestNode))
+        return;
+        
+    BreakAllNodeLinks();
 }
+
+UK2Node_CallFunction* UVyNode_Api::CreateSubsystemNode(FKismetCompilerContext& CompilerContext, UEdGraph* SourceGraph)
+{
+    return K2NodeUtils::CreateCallFunctionNode(this, CompilerContext, SourceGraph, GetSelfFunctionName(), GetApiClass());
+}
+
+UK2Node_CallFunction* UVyNode_Api::CreateRequestNode(FKismetCompilerContext& CompilerContext, UEdGraph* SourceGraph, UK2Node_CallFunction* SubsystemNode)
+{
+    const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
+    
+    UK2Node_CallFunction* RequestNode = K2NodeUtils::CreateCallFunctionNode(this, CompilerContext, SourceGraph, GetRequestFunctionName(), GetApiClass());
+    if (!RequestNode)
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to create request function node"), this);
+        return nullptr;
+    }
+
+    // Connect subsystem to request
+    UEdGraphPin* SubsystemReturnPin = SubsystemNode->GetReturnValuePin();
+    UEdGraphPin* RequestSelfPin = K2Schema->FindSelfPin(*RequestNode, EGPD_Input);
+    if (!SubsystemReturnPin || !RequestSelfPin || !K2Schema->TryCreateConnection(SubsystemReturnPin, RequestSelfPin))
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to connect subsystem to request node"), this);
+        return nullptr;
+    }
+
+    // Connect request parameters
+    for (const auto& InputPinName : RequestFunctionPinNames)
+    {
+        if (UEdGraphPin* FunctionPin = RequestNode->FindPin(InputPinName))
+        {
+            if (UEdGraphPin* RootInputPin = FindPin(InputPinName))
+            {
+                if (CompilerContext.MovePinLinksToIntermediate(*RootInputPin, *FunctionPin).IsFatal())
+                {
+                    CompilerContext.MessageLog.Error(TEXT("@@ Failed to connect parameter pin '%s'"), this, *InputPinName);
+                    return nullptr;
+                }
+            }
+        }
+    }
+
+    return RequestNode;
+}
+
+bool UVyNode_Api::CreateEventHandlers(FKismetCompilerContext& CompilerContext, UEdGraph* SourceGraph, UK2Node_CallFunction* RequestNode)
+{
+    // Create event nodes
+    UK2Node_Event* OnSuccessNode = K2NodeUtils::CreateEventNodeForDelegate(this, CompilerContext, SourceGraph, GetOnSuccessDelegateName().ToString());
+    UK2Node_Event* OnFailedNode = K2NodeUtils::CreateEventNodeForDelegate(this, CompilerContext, SourceGraph, GetOnFailedDelegateName().ToString());
+    UK2Node_Event* OnCompleteNode = K2NodeUtils::CreateEventNodeForDelegate(this, CompilerContext, SourceGraph, GetOnCompleteDelegateName().ToString());
+
+    if (!OnSuccessNode || !OnFailedNode || !OnCompleteNode)
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to create event nodes"), this);
+        return false;
+    }
+
+    // Connect OnComplete and break response
+    if (!ConnectEventNode(CompilerContext, OP_ExecuteRequest_OnComplete, RequestNode, OnCompleteNode))
+        return false;
+
+    UEdGraphPin* ResponsePin = OnCompleteNode->FindPin(VyNodeConstants::PIN_Result);
+    if (!ResponsePin)
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to find response pin on complete event"), this);
+        return false;
+    }
+
+    UK2Node_BreakStruct* BreakResponseNode = K2NodeUtils::CreateBreakStructNode(
+        this, CompilerContext, SourceGraph, GetDefault<UEdGraphSchema_K2>(), 
+        GetResponseType(), ResponsePin);
+
+    if (!BreakResponseNode)
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to create break struct node"), this);
+        return false;
+    }
+
+    // Connect response parameters
+    for (const auto& ResponsePinName : ResponseParamPinNames)
+    {
+        if (UEdGraphPin* BreakPin = BreakResponseNode->FindPin(ResponsePinName, EGPD_Output))
+        {
+            if (UEdGraphPin* RootPin = FindPin(ResponsePinName, EGPD_Output))
+            {
+                if (CompilerContext.MovePinLinksToIntermediate(*RootPin, *BreakPin).IsFatal())
+                {
+                    CompilerContext.MessageLog.Error(TEXT("@@ Failed to connect response pin '%s'"), this, *ResponsePinName);
+                    return false;
+                }
+            }
+        }
+    }
+
+    // Connect OnSuccess and OnFailed
+    if (!ConnectEventNode(CompilerContext, OP_ExecuteRequest_OnSuccess, RequestNode, OnSuccessNode))
+        return false;
+
+    if (!ConnectEventNode(CompilerContext, OP_ExecuteRequest_OnFail, RequestNode, OnFailedNode))
+        return false;
+
+    return true;
+}
+
+bool UVyNode_Api::ConnectEventNode(FKismetCompilerContext& CompilerContext, const FName& EventName, 
+    const UK2Node_CallFunction* FunctionNode, const UK2Node_Event* EventNode)
+{
+    const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
+
+    UEdGraphPin* RootEventPin = FindPin(EventName, EGPD_Output);
+    UEdGraphPin* FunctionDelegatePin = FunctionNode->FindPinChecked(EventName, EGPD_Input);
+    UEdGraphPin* EventExecPin = EventNode->FindPin(UEdGraphSchema_K2::PN_Then);
+    UEdGraphPin* EventDelegatePin = EventNode->FindPinChecked(EventNode->DelegateOutputName);
+
+    if (!RootEventPin || !FunctionDelegatePin || !EventExecPin || !EventDelegatePin)
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to find required pins for event '%s'"), this, *EventName.ToString());
+        return false;
+    }
+
+    if (CompilerContext.MovePinLinksToIntermediate(*RootEventPin, *EventExecPin).IsFatal())
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to connect event execution pin '%s'"), this, *EventName.ToString());
+        return false;
+    }
+
+    if (!K2Schema->TryCreateConnection(EventDelegatePin, FunctionDelegatePin))
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to connect event delegate pin '%s'"), this, *EventName.ToString());
+        return false;
+    }
+
+    return true;
+}
+
+bool UVyNode_Api::ConnectExecutionFlow(FKismetCompilerContext& CompilerContext, UK2Node_CallFunction* RequestNode)
+{
+    const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
+
+    // Validate execution pins
+    UEdGraphPin* RootExecPin = K2Schema->FindExecutionPin(*this, EGPD_Input);
+    UEdGraphPin* RootThenPin = GetThenPin();
+    UEdGraphPin* RequestExecPin = RequestNode->GetExecPin();
+    UEdGraphPin* RequestThenPin = RequestNode->GetThenPin();
+
+    if (!RootExecPin || !RootThenPin || !RequestExecPin || !RequestThenPin)
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to find required execution pins"), this);
+        return false;
+    }
+
+    // Validate input connections
+    if (RootExecPin->LinkedTo.Num() > 1)
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ has more than one input connection. Not supported."), this);
+        return false;
+    }
+
+    // Connect execution flow
+    if (CompilerContext.MovePinLinksToIntermediate(*RootExecPin, *RequestExecPin).IsFatal())
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to connect input execution"), this);
+        return false;
+    }
+
+    if (CompilerContext.MovePinLinksToIntermediate(*RootThenPin, *RequestThenPin).IsFatal())
+    {
+        CompilerContext.MessageLog.Error(TEXT("@@ Failed to connect output execution"), this);
+        return false;
+    }
+
+    return true;
+}
+
 #undef LOCTEXT_NAMESPACE

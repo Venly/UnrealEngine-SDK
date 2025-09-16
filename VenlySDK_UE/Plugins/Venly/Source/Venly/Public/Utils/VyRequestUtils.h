@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "Interfaces/IHttpRequest.h"
 
-enum class EVyApiEndpoint;
+enum class EVyApiEndpoint : uint8;
 struct FVyRequestContext;
 struct FVyQuery;
 

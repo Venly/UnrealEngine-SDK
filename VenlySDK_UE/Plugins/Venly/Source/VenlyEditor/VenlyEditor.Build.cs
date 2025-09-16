@@ -46,7 +46,8 @@ public class VenlyEditor : ModuleRules
 				"Projects",
 				"Blutility",
 				"UMG",
-                "UMGEditor"
+                "UMGEditor",
+                "ToolMenus"
                 // ... add private dependencies that you statically link with here ...	
 			}
 			);

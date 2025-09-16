@@ -5,11 +5,11 @@
 
 namespace VyUtils
 {
-	void ParseJWT(const FString& Token, bool& hasWalletApiAccess, bool& hasNftApiAccess, bool& hasMarketApiAccess)
+	void ParseJWT(const FString& Token, bool& hasWalletApiAccess, bool& hasNftApiAccess, bool& hasPayApiAccess)
 	{
 		hasWalletApiAccess = false;
 		hasNftApiAccess = false;
-		hasMarketApiAccess = false;
+		hasPayApiAccess = false;
 
 		//Select Payload
 		FString splitRest{}, splitRight{}, jwtPayload{};
@@ -45,24 +45,25 @@ namespace VyUtils
 			return;
 		}
 
-		//Market & NFT access
+		//Access Checks
 		for(auto role : rolesArr)
 		{
 			if (role.StartsWith(TEXT("NFT"))) hasNftApiAccess = true;
-			else if (role.StartsWith(TEXT("Market"))) hasMarketApiAccess = true;
+			else if (role.StartsWith(TEXT("Wallet"))) hasWalletApiAccess = true;
+			else if (role.StartsWith(TEXT("Pay"))) hasPayApiAccess = true;
 		}
 
-		//Wallet access
-		FString scope;
-		if(!JsonObject->TryGetStringField(TEXT("scope"), scope))
-		{
-			UE_LOG(LogVenly, Warning, TEXT("Failed to retrieve realm access information from JWT... (\'scope\' not found)"))
-			return;
-		}
+		////Wallet access
+		//FString scope;
+		//if(!JsonObject->TryGetStringField(TEXT("scope"), scope))
+		//{
+		//	UE_LOG(LogVenly, Warning, TEXT("Failed to retrieve realm access information from JWT... (\'scope\' not found)"))
+		//	return;
+		//}
 
-		if(scope.Contains(TEXT("view:wallets")))
-		{
-			hasWalletApiAccess = true;
-		}
+		//if(scope.Contains(TEXT("view:wallets")))
+		//{
+		//	hasWalletApiAccess = true;
+		//}
 	}
 }

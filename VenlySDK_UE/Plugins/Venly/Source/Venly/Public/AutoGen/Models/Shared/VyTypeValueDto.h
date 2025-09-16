@@ -1,23 +1,26 @@
 #pragma once
 #include "Models/VyCoreModels.h"
-
 #include "VyTypeValueDto.generated.h"
 
-/*
-* DTO for storing a type and its corresponding value
+/**
+* Model [FVyTypeValueDto]
 */
 USTRUCT(BlueprintType)
 struct VENLY_API FVyTypeValueDto : public FVyDTO
 {
 	GENERATED_BODY()
-	/**The type of the value*/
+
+	/** The type of media. Possible values are: `video | audio | image` */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Type;
-	/**The value associated with the type*/
+	/** The URL of the media file */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Value;
+
 };
 
-
-UCLASS(BlueprintType)
+/**
+* Class Reference [UVyTypeValueDtoRef]
+*/
+UCLASS()
 class VENLY_API UVyTypeValueDtoRef : public UObject
 {
 	GENERATED_BODY()

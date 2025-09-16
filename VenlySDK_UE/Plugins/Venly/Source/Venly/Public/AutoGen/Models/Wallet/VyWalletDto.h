@@ -1,47 +1,52 @@
 #pragma once
 #include "Models/VyCoreModels.h"
-
-#include "AutoGen/VyEnums_generated.h"
-#include "AutoGen/Models/Wallet/VyNativeTokenDto.h"
+#include "Autogen/VyEnums_generated.h"
+#include "Autogen/Models/Wallet/VyWalletNativeBalanceDto.h"
 #include "VyWalletDto.generated.h"
 
-/*
-* Data structure representing a wallet
+/**
+* Model [FVyWalletDto]
 */
 USTRUCT(BlueprintType)
 struct VENLY_API FVyWalletDto : public FVyDTO
 {
 	GENERATED_BODY()
-	/**The unique identifier of the wallet*/
+
+	/** Unique identifier for the wallet */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Id;
-	/**The address of the wallet*/
+	/** Public blockchain address for receiving transactions */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Address;
-	/**The blockchain the wallet belongs to*/
+	/** Classification of wallet functionality and access method */
+	UPROPERTY(BlueprintReadOnly, Category="Venly") FString WalletType{TEXT("API_WALLET")};
+	/** Blockchain network on which this wallet operates */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") EVyChain Chain;
-	/**The type of the wallet*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") EVyWalletType WalletType;
-	/**Indicates if the wallet is archived*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") bool Archived;
-	/**The description of the wallet*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Description;
-	/**The creation date of the wallet*/
+	/** ISO 8601 timestamp when the wallet was created */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FDateTime CreatedAt;
-	/**Indicates if the wallet is the primary wallet*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") bool IsPrimary;
-	/**Indicates if the wallet has a customer PIN*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") bool HasCustomerPin;
-	/**The identifier of the wallet*/
+	/** Indicates whether the wallet has been archived and is no longer active */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") bool Archived;
+	/** Optional user-defined description or label for the wallet */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Description;
+	/** Indicates if this is the user's primary wallet for this blockchain */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") bool Primary;
+	/** Indicates whether the wallet uses a custom PIN instead of the user's default PIN */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") bool HasCustomPin;
+	/** Optional custom identifier for external system integration */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Identifier;
-	/**The balance of the wallet*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyNativeTokenDto Balance;
-	
+	/** Unique identifier of the user who owns this wallet */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FString UserId;
+	/** Indicates whether this is a custodial wallet (keys managed by service) or non-custodial (user-controlled keys) */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") bool Custodial;
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyWalletNativeBalanceDto Balance;
+
 	virtual ~FVyWalletDto() = default;
 	virtual bool HasPropertyLUT() const override { return true; }
 	virtual const TMap<FName, FName>& GetPropertyLUT() const override;
 };
 
-
-UCLASS(BlueprintType)
+/**
+* Class Reference [UVyWalletDtoRef]
+*/
+UCLASS()
 class VENLY_API UVyWalletDtoRef : public UObject
 {
 	GENERATED_BODY()

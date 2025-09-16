@@ -1,59 +1,62 @@
 #pragma once
-
 #include "Models/VyCoreModels.h"
-#include "AutoGen/Models/Wallet/VyTransactionResultDto.h"
-#include "AutoGen/VyEnums_generated.h"
-
+#include "Autogen/VyEnums_generated.h"
+#include "Autogen/Optionals/VyOptString.h"
+#include "Autogen/Models/Wallet/VyTransactionResultDto.h"
 #include "VyCancelTransaction_Wallet.generated.h"
 
-
-//REQUEST [transactionCancel]
-/*
-* Request parameters to cancel a transaction
+/**
+* Request Parameters [FVyCancelTransactionRequest]
 */
 USTRUCT(BlueprintType)
-struct VENLY_API FVyTransactionCancelRequest : public FVyDTO
+struct VENLY_API FVyCancelTransactionRequest : public FVyDTO
 {
 	GENERATED_BODY()
-	/**The blockchain on which the transaction is taking place*/
+
+	/** This is the blockchain of the transaction you want to cancel. */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") EVyChain Chain;
-	/**The hash of the transaction to be cancelled*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FString TransactionHash;
-	/**Pincode to access the wallet*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Pincode;
-	
-	virtual ~FVyTransactionCancelRequest() = default;
+	/** The `transactionHash` which can be found in the response body when you initially executed the transaction. */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyOptString TransactionHash;
+
+	virtual ~FVyCancelTransactionRequest() = default;
 	virtual bool HasPropertyLUT() const override { return true; }
 	virtual const TMap<FName, FName>& GetPropertyLUT() const override;
 };
 
-
-UCLASS(BlueprintType)
-class VENLY_API UVyTransactionCancelRequestRef : public UObject
+/**
+* Class Reference [UVyCancelTransactionRequestRef]
+*/
+UCLASS()
+class VENLY_API UVyCancelTransactionRequestRef : public UObject
 {
 	GENERATED_BODY()
 	public:
 	UFUNCTION(BlueprintCallable, meta = (WorldContext = "WorldContextObject"))
-	static UVyTransactionCancelRequestRef* ToObject(const FVyTransactionCancelRequest& _Data, UObject* WorldContextObject)
+	static UVyCancelTransactionRequestRef* ToObject(const FVyCancelTransactionRequest& _Data, UObject* WorldContextObject)
 	{
-		auto obj = NewObject<UVyTransactionCancelRequestRef>(WorldContextObject);
+		auto obj = NewObject<UVyCancelTransactionRequestRef>(WorldContextObject);
 		obj->Data = _Data;
 		return obj;
 	}
 	UFUNCTION(BlueprintCallable, Category="Venly")
-	const FVyTransactionCancelRequest& GetData() const { return Data; }
+	const FVyCancelTransactionRequest& GetData() const { return Data; }
 	private:
 	UPROPERTY()
-	FVyTransactionCancelRequest Data{};
+	FVyCancelTransactionRequest Data{};
 };
-//RESPONSE [TransactionResult]
+
+/**
+* Response Parameters [FVyCancelTransactionResponse]
+*/
 USTRUCT(BlueprintType)
 struct VENLY_API FVyCancelTransactionResponse : public FVyApiResponse
 {
-	GENERATED_BODY();
+	GENERATED_BODY()
 	UPROPERTY(BlueprintReadOnly, Category="Venly") FVyTransactionResultDto Result;
 };
 
-//ON COMPLETE DELEGATE
+/**
+* OnComplete Delegate [FVyOnCancelTransactionCompleteBP]
+*/
 UDELEGATE(BlueprintAuthorityOnly)
 DECLARE_DYNAMIC_DELEGATE_OneParam(FVyOnCancelTransactionCompleteBP, FVyCancelTransactionResponse, Result);

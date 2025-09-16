@@ -10,17 +10,19 @@
 #include "Kismet/GameplayStatics.h"
 
 TMap<EVyApiEndpoint, FString> VyRequestUtils::SandboxURLs = {
-	{EVyApiEndpoint::Auth, TEXT("https://login-staging.venly.io")},
-	{EVyApiEndpoint::Wallet, TEXT("https://api-wallet-staging.venly.io")},
-	{EVyApiEndpoint::Nft, TEXT("https://api-business-staging.venly.io")},
-	{EVyApiEndpoint::Market, TEXT("https://api-staging.venly.market")},
+	{EVyApiEndpoint::Auth, TEXT("https://login-sandbox.venly.io")},
+	{EVyApiEndpoint::Wallet, TEXT("https://api-wallet-sandbox.venly.io")},
+	{EVyApiEndpoint::Nft, TEXT("https://token-api-sandbox.venly.io/")},
+	{EVyApiEndpoint::Token, TEXT("https://token-api-sandbox.venly.io/")},
+	{EVyApiEndpoint::Pay, TEXT("https://api-pay-sandbox.venly.io")},
 };
 
 TMap<EVyApiEndpoint, FString> VyRequestUtils::ProductionURLs = {
 	{EVyApiEndpoint::Auth, TEXT("https://login.venly.io")},
 	{EVyApiEndpoint::Wallet, TEXT("https://api-wallet.venly.io")},
-	{EVyApiEndpoint::Nft, TEXT("https://api-business.venly.io")},
-	{EVyApiEndpoint::Market, TEXT("https://api.venly.market")},
+	{EVyApiEndpoint::Nft, TEXT("https://token-api.venly.io/")},
+	{EVyApiEndpoint::Token, TEXT("https://token-api.venly.io/")},
+	{EVyApiEndpoint::Pay, TEXT("https://api-pay.venly.io")},
 };
 
 FString VyRequestUtils::ResolveEndpointURL(const FVyRequestContext& Context)
@@ -82,6 +84,9 @@ TUnrealRequestPtr VyRequestUtils::CreateHttpRequest(FVyRequestContext& Context)
 		NewRequest->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
 	else if (Context.ContentType == EVyHttpContentType::Form)
 		NewRequest->SetHeader(TEXT("Content-Type"), TEXT("application/x-www-form-urlencoded"));
+
+	if (Context.RequiresUserAuth)
+		NewRequest->SetHeader(TEXT("Signing-Method"), Context.UserAuth.GetHeaderValue());
 
 	NewRequest->SetHeader(TEXT("Accept"), TEXT("application/json"));
 

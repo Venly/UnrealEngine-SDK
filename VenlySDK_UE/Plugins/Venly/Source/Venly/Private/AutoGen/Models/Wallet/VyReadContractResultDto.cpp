@@ -1,1 +1,1 @@
-#include "AutoGen/Models/Wallet/VyReadContractResultDto.h"
+#include "Autogen/Models/Wallet/VyReadContractResultDto.h"

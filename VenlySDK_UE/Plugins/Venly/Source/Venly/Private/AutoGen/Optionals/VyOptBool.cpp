@@ -1,4 +1,4 @@
-#include "AutoGen/Optionals/VyOptBool.h"
+#include "Autogen/Optionals/VyOptBool.h"
 #include "VyJsonUtils.h"
 
 FVyOptBool::FVyOptBool()
@@ -7,7 +7,7 @@ FVyOptBool::FVyOptBool()
 	IsSet = false;
 }
 
-FVyOptBool::FVyOptBool(bool Val) : Val(Val)
+FVyOptBool::FVyOptBool(bool Val): Val(Val)
 {
 	IsSet = true;
 }
@@ -23,7 +23,7 @@ void FVyOptBool::Set(const void* Data)
 TSharedPtr<FJsonValue> FVyOptBool::GetJsonValue() const
 {
 	if (!IsSet) return Super::GetJsonValue();
-	
+
 	const auto prop = StaticStruct()->FindPropertyByName(TEXT("Val"));
 	return VyJsonUtils::UPropertyToJsonValue(prop, &Val);
 }

@@ -10,13 +10,13 @@
 /**
  * 
  */
-UCLASS(Config=Editor, defaultconfig, meta=(DisplayName="Venly"))
+UCLASS(Config=EditorPerProjectUserSettings, meta=(DisplayName="Venly"))
 class VENLY_API UVyEditorSettings : public UDeveloperSettings
 {
 	GENERATED_BODY()
 
 public:
-	virtual FName GetContainerName() const override { return FName("Editor"); }
+	virtual FName GetContainerName() const override { return FName("EditorPerProjectUserSettings"); }
 	virtual FName GetSectionName() const override { return FName("Venly"); }
 	virtual FName GetCategoryName() const override { return FName("Plugins"); }
 
@@ -33,5 +33,5 @@ public:
 	bool HasNftApiAccess;
 
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "General")
-	bool HasMarketApiAccess;
+	bool HasPayApiAccess;
 };

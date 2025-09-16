@@ -15,7 +15,11 @@ public class Venly : ModuleRules
         //PrivatePCHHeaderFile = "Private/VenlyCorePCH.h";
 
         PublicIncludePaths.AddRange(
-			new string[] {});
+			new string[]
+			{
+				"Venly/Public",
+				"Venly/Public/AutoGen"
+            });
 				
 		
 		PrivateIncludePaths.AddRange(
@@ -27,11 +31,11 @@ public class Venly : ModuleRules
                 "Venly/Public/AutoGen/Models",
                 "Venly/Public/AutoGen/Models/Wallet",
                 "Venly/Public/AutoGen/Models/Nft",
-                "Venly/Public/AutoGen/Models/Market",
 				"Venly/Public/Misc",
                 "Venly/Public/Models",
                 "Venly/Public/Providers",
                 "Venly/Public/Utils",
+				"Venly/Public/Optionals"
             }
 			);
 			

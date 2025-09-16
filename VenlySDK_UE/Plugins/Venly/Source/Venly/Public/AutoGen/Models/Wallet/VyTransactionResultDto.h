@@ -1,23 +1,29 @@
 #pragma once
 #include "Models/VyCoreModels.h"
-
+#include "Misc/VyOptJsonToken.h"
 #include "VyTransactionResultDto.generated.h"
 
-/*
-* Data transfer object for transaction result
+/**
+* Model [FVyTransactionResultDto]
 */
 USTRUCT(BlueprintType)
 struct VENLY_API FVyTransactionResultDto : public FVyDTO
 {
 	GENERATED_BODY()
-	/**Hash of the transaction*/
+
+	/** The transaction `ID` */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Id;
+	/** The transaction hash */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FString TransactionHash;
-	/**Details of the transaction*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FString TransactionDetails;
+	/** An object with additional transaction details */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyJsonToken TransactionDetails;
+
 };
 
-
-UCLASS(BlueprintType)
+/**
+* Class Reference [UVyTransactionResultDtoRef]
+*/
+UCLASS()
 class VENLY_API UVyTransactionResultDtoRef : public UObject
 {
 	GENERATED_BODY()

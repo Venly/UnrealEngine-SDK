@@ -5,7 +5,7 @@
 
 namespace VyUtils
 {
-	void VENLY_API ParseJWT(const FString& Token, bool& hasWalletApiAccess, bool& hasNftApiAccess, bool& hasMarketApiAccess);
+	void VENLY_API ParseJWT(const FString& Token, bool& hasWalletApiAccess, bool& hasNftApiAccess, bool& hasPayApiAccess);
 
 	template<typename EnumType>
 	FString EnumToString(const EnumType EnumeratorValue)

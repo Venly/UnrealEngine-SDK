@@ -1,582 +1,516 @@
 #pragma once
 #include "VyEnums_generated.generated.h"
 
-/*
-* Chain Enumeration
+/**
+* EVySigningMethodType
+*/
+UENUM(BlueprintType)
+enum class EVySigningMethodType : uint8
+{
+	/** PIN */
+	PIN UMETA(DisplayName = "Pin"),
+	/** BIOMETRIC */
+	BIOMETRIC UMETA(DisplayName = "Biometric"),
+	/** EMERGENCY_CODE */
+	EMERGENCY_CODE UMETA(DisplayName = "EmergencyCode"),
+	/** PASSWORD */
+	PASSWORD UMETA(DisplayName = "Password"),
+};
+
+/**
+* EVyChain
 */
 UENUM(BlueprintType)
 enum class EVyChain : uint8
 {
-	/**Represents a chain that is not supported.*/
-	NOT_SUPPORTED UMETA(DisplayName = "NotSupported"),
-	/**Represents the Arbitrum chain.*/
-	ARBITRUM UMETA(DisplayName = "Arbitrum"),
-	/**Represents the Aeternity chain.*/
+	/** AETERNITY */
 	AETERNITY UMETA(DisplayName = "Aeternity"),
-	/**Represents the Avac chain.*/
+	/** AVAC */
 	AVAC UMETA(DisplayName = "Avac"),
-	/**Represents the Bitcoin chain.*/
+	/** BITCOIN */
 	BITCOIN UMETA(DisplayName = "Bitcoin"),
-	/**Represents the Bsc chain.*/
+	/** BSC */
 	BSC UMETA(DisplayName = "Bsc"),
-	/**Represents the Ethereum chain.*/
+	/** ETHEREUM */
 	ETHEREUM UMETA(DisplayName = "Ethereum"),
-	/**Represents the Gochain chain.*/
+	/** GOCHAIN */
 	GOCHAIN UMETA(DisplayName = "Gochain"),
-	/**Represents the Hedera chain.*/
+	/** HEDERA */
 	HEDERA UMETA(DisplayName = "Hedera"),
-	/**Represents the Litecoin chain.*/
+	/** LITECOIN */
 	LITECOIN UMETA(DisplayName = "Litecoin"),
-	/**Represents the Tron chain.*/
-	TRON UMETA(DisplayName = "Tron"),
-	/**Represents the Vechain chain.*/
+	/** VECHAIN */
 	VECHAIN UMETA(DisplayName = "Vechain"),
-	/**Represents the Matic chain.*/
+	/** MATIC */
 	MATIC UMETA(DisplayName = "Matic"),
-	/**Represents the Neo chain.*/
+	/** NEO */
 	NEO UMETA(DisplayName = "Neo"),
-	/**Represents the Imx chain.*/
+	/** IMX */
 	IMX UMETA(DisplayName = "Imx"),
+	/** ARBITRUM */
+	ARBITRUM UMETA(DisplayName = "Arbitrum"),
+	/** BASE */
+	BASE UMETA(DisplayName = "Base"),
+	/** XPLA */
+	XPLA UMETA(DisplayName = "Xpla"),
+	/** OPTIMISM */
+	OPTIMISM UMETA(DisplayName = "Optimism"),
+	/** SOLANA */
+	SOLANA UMETA(DisplayName = "Solana"),
+	/** SUI */
+	SUI UMETA(DisplayName = "Sui"),
 };
 
-/*
-* Wallet Type Enumeration
+/**
+* EVyMigrationTargetType
 */
 UENUM(BlueprintType)
-enum class EVyWalletType : uint8
+enum class EVyMigrationTargetType : uint8
 {
-	/**Represents an unclaimed wallet.*/
-	UNCLAIMED UMETA(DisplayName = "Unclaimed"),
-	/**Represents a widget wallet.*/
-	WIDGET_WALLET UMETA(DisplayName = "WidgetWallet"),
-	/**Represents an API wallet.*/
-	API_WALLET UMETA(DisplayName = "ApiWallet"),
+	/** AETERNITY */
+	AETERNITY UMETA(DisplayName = "Aeternity"),
+	/** AVALANCHE */
+	AVALANCHE UMETA(DisplayName = "Avalanche"),
+	/** BITCOIN */
+	BITCOIN UMETA(DisplayName = "Bitcoin"),
+	/** BSC */
+	BSC UMETA(DisplayName = "Bsc"),
+	/** ETHEREUM */
+	ETHEREUM UMETA(DisplayName = "Ethereum"),
+	/** GOCHAIN */
+	GOCHAIN UMETA(DisplayName = "Gochain"),
+	/** HEDERA */
+	HEDERA UMETA(DisplayName = "Hedera"),
+	/** LITECOIN */
+	LITECOIN UMETA(DisplayName = "Litecoin"),
+	/** VECHAIN */
+	VECHAIN UMETA(DisplayName = "Vechain"),
+	/** POLYGON */
+	POLYGON UMETA(DisplayName = "Polygon"),
+	/** NEO */
+	NEO UMETA(DisplayName = "Neo"),
+	/** IMMUTABLE_X */
+	IMMUTABLE_X UMETA(DisplayName = "ImmutableX"),
+	/** ARBITRUM */
+	ARBITRUM UMETA(DisplayName = "Arbitrum"),
+	/** BASE */
+	BASE UMETA(DisplayName = "Base"),
+	/** XPLA */
+	XPLA UMETA(DisplayName = "Xpla"),
+	/** OPTIMISM */
+	OPTIMISM UMETA(DisplayName = "Optimism"),
+	/** SOLANA */
+	SOLANA UMETA(DisplayName = "Solana"),
+	/** SUI */
+	SUI UMETA(DisplayName = "Sui"),
 };
 
-/*
-* Sort Order Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVySortOrder : uint8
-{
-	/**Represents an ascending sort order.*/
-	ASC UMETA(DisplayName = "Asc"),
-	/**Represents a descending sort order.*/
-	DESC UMETA(DisplayName = "Desc"),
-};
-
-/*
-* Wallet Import Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyWalletImportType : uint8
-{
-	/**Represents an Aeternity keystore wallet import type.*/
-	AETERNITY_KEYSTORE UMETA(DisplayName = "AeternityKeystore"),
-	/**Represents an Aeternity private key wallet import type.*/
-	AETERNITY_PRIVATE_KEY UMETA(DisplayName = "AeternityPrivateKey"),
-	/**Represents a Binance Smart Chain keystore wallet import type.*/
-	BSC_KEYSTORE UMETA(DisplayName = "BscKeystore"),
-	/**Represents a Binance Smart Chain private key wallet import type.*/
-	BSC_PRIVATE_KEY UMETA(DisplayName = "BscPrivateKey"),
-	/**Represents an Avalanche keystore wallet import type.*/
-	AVAC_KEYSTORE UMETA(DisplayName = "AvacKeystore"),
-	/**Represents an Avalanche private key wallet import type.*/
-	AVAC_PRIVATE_KEY UMETA(DisplayName = "AvacPrivateKey"),
-	/**Represents an Ethereum keystore wallet import type.*/
-	ETHEREUM_KEYSTORE UMETA(DisplayName = "EthereumKeystore"),
-	/**Represents a Polygon (Matic) keystore wallet import type.*/
-	MATIC_KEYSTORE UMETA(DisplayName = "MaticKeystore"),
-	/**Represents an Ethereum private key wallet import type.*/
-	ETHEREUM_PRIVATE_KEY UMETA(DisplayName = "EthereumPrivateKey"),
-	/**Represents a Polygon (Matic) private key wallet import type.*/
-	MATIC_PRIVATE_KEY UMETA(DisplayName = "MaticPrivateKey"),
-	/**Represents a GoChain keystore wallet import type.*/
-	GOCHAIN_KEYSTORE UMETA(DisplayName = "GochainKeystore"),
-	/**Represents a GoChain private key wallet import type.*/
-	GOCHAIN_PRIVATE_KEY UMETA(DisplayName = "GochainPrivateKey"),
-	/**Represents a Hedera keystore wallet import type.*/
-	HEDERA_KEYSTORE UMETA(DisplayName = "HederaKeystore"),
-	/**Represents a Hedera private key wallet import type.*/
-	HEDERA_PRIVATE_KEY UMETA(DisplayName = "HederaPrivateKey"),
-	/**Represents a VeChain private key wallet import type.*/
-	VECHAIN_PRIVATE_KEY UMETA(DisplayName = "VechainPrivateKey"),
-	/**Represents a VeChain keystore wallet import type.*/
-	VECHAIN_KEYSTORE UMETA(DisplayName = "VechainKeystore"),
-	/**Represents a Bitcoin WIF (Wallet Import Format) wallet import type.*/
-	BITCOIN_WIF UMETA(DisplayName = "BitcoinWif"),
-	/**Represents a Bitcoin WIF (Wallet Import Format) with passphrase wallet import type.*/
-	BITCOIN_WIF_PASSPHRASE UMETA(DisplayName = "BitcoinWifPassphrase"),
-	/**Represents a Litecoin WIF (Wallet Import Format) wallet import type.*/
-	LITECOIN_WIF UMETA(DisplayName = "LitecoinWif"),
-	/**Represents a NEO keystore wallet import type.*/
-	NEO_KEYSTORE UMETA(DisplayName = "NeoKeystore"),
-	/**Represents a NEO private key wallet import type.*/
-	NEO_PRIVATE_KEY UMETA(DisplayName = "NeoPrivateKey"),
-	/**Represents a NEO WIF (Wallet Import Format) wallet import type.*/
-	NEO_WIF UMETA(DisplayName = "NeoWif"),
-	/**Represents an IMX keystore wallet import type.*/
-	IMX_KEYSTORE UMETA(DisplayName = "ImxKeystore"),
-	/**Represents an IMX private key wallet import type.*/
-	IMX_PRIVATE_KEY UMETA(DisplayName = "ImxPrivateKey"),
-	/**Represents a migration wallet import type.*/
-	MIGRATION UMETA(DisplayName = "Migration"),
-};
-
-/*
-* Signature Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVySignatureType : uint8
-{
-	/**Represents a signature in hexadecimal format.*/
-	HEX_SIGNATURE UMETA(DisplayName = "HexSignature"),
-	/**Represents a signature for a submitted and signed transaction.*/
-	SUBMITTED_AND_SIGNED_TRANSACTION_SIGNATURE UMETA(DisplayName = "SubmittedAndSignedTransactionSignature"),
-	/**Represents a signature for a transaction.*/
-	TRANSACTION_SIGNATURE UMETA(DisplayName = "TransactionSignature"),
-	/**Represents a raw signature.*/
-	RAW_SIGNATURE UMETA(DisplayName = "RawSignature"),
-};
-
-/*
-* Token Attribute Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyTokenAttributeType : uint8
-{
-	/**Represents a token attribute related to statistics.*/
-	stat UMETA(DisplayName = "Stat"),
-	/**Represents a token attribute related to properties.*/
-	property UMETA(DisplayName = "Property"),
-	/**Represents a token attribute related to boosts.*/
-	boost UMETA(DisplayName = "Boost"),
-	/**Represents a token attribute related to systems.*/
-	system UMETA(DisplayName = "System"),
-};
-
-/*
-* Wallet Event Type Enumeration
+/**
+* EVyWalletEventType
 */
 UENUM(BlueprintType)
 enum class EVyWalletEventType : uint8
 {
-	/**Represents the creation of a wallet.*/
+	/** WALLET_CREATED */
 	WALLET_CREATED UMETA(DisplayName = "WalletCreated"),
-	/**Represents the creation of an unclaimed email wallet.*/
+	/** UNCLAIMED_EMAIL_WALLET_CREATED */
 	UNCLAIMED_EMAIL_WALLET_CREATED UMETA(DisplayName = "UnclaimedEmailWalletCreated"),
-	/**Represents the creation of an unclaimed wallet.*/
+	/** UNCLAIMED_WALLET_CREATED */
 	UNCLAIMED_WALLET_CREATED UMETA(DisplayName = "UnclaimedWalletCreated"),
-	/**Represents the creation of a signature.*/
+	/** SIGNATURE_CREATED */
 	SIGNATURE_CREATED UMETA(DisplayName = "SignatureCreated"),
-	/**Represents an incoming transaction.*/
+	/** INCOMING_TRANSACTION */
 	INCOMING_TRANSACTION UMETA(DisplayName = "IncomingTransaction"),
-	/**Represents an outgoing transaction.*/
+	/** OUTGOING_TRANSACTION */
 	OUTGOING_TRANSACTION UMETA(DisplayName = "OutgoingTransaction"),
-	/**Represents the import of a wallet.*/
+	/** WALLET_IMPORTED */
 	WALLET_IMPORTED UMETA(DisplayName = "WalletImported"),
-	/**Represents the linking of a wallet.*/
+	/** WALLET_LINKED */
 	WALLET_LINKED UMETA(DisplayName = "WalletLinked"),
-	/**Represents the unlinking of a wallet.*/
+	/** WALLET_UNLINKED */
 	WALLET_UNLINKED UMETA(DisplayName = "WalletUnlinked"),
-	/**Represents the archiving of a wallet.*/
+	/** WALLET_ARCHIVED */
 	WALLET_ARCHIVED UMETA(DisplayName = "WalletArchived"),
-	/**Represents the unarchiving of a wallet.*/
+	/** WALLET_UNARCHIVED */
 	WALLET_UNARCHIVED UMETA(DisplayName = "WalletUnarchived"),
-	/**Represents a recoverable wallet.*/
+	/** WALLET_RECOVERABLE */
 	WALLET_RECOVERABLE UMETA(DisplayName = "WalletRecoverable"),
-	/**Represents the export of a wallet.*/
+	/** WALLET_EXPORTED */
 	WALLET_EXPORTED UMETA(DisplayName = "WalletExported"),
-	/**Represents an unrecoverable wallet.*/
+	/** WALLET_UNRECOVERABLE */
 	WALLET_UNRECOVERABLE UMETA(DisplayName = "WalletUnrecoverable"),
-	/**Represents the addition of an API key to a wallet.*/
+	/** WALLET_API_KEY_ADDED */
 	WALLET_API_KEY_ADDED UMETA(DisplayName = "WalletApiKeyAdded"),
-	/**Represents the removal of an API key from a wallet.*/
+	/** WALLET_API_KEY_REMOVED */
 	WALLET_API_KEY_REMOVED UMETA(DisplayName = "WalletApiKeyRemoved"),
-	/**Represents the update of a master PIN.*/
+	/** MASTER_PIN_UPDATED */
 	MASTER_PIN_UPDATED UMETA(DisplayName = "MasterPinUpdated"),
-	/**Represents the update of a custom PIN.*/
+	/** CUSTOM_PIN_UPDATED */
 	CUSTOM_PIN_UPDATED UMETA(DisplayName = "CustomPinUpdated"),
-	/**Represents the addition of a custom PIN.*/
+	/** CUSTOM_PIN_ADDED */
 	CUSTOM_PIN_ADDED UMETA(DisplayName = "CustomPinAdded"),
-	/**Represents the removal of a custom PIN.*/
+	/** CUSTOM_PIN_REMOVED */
 	CUSTOM_PIN_REMOVED UMETA(DisplayName = "CustomPinRemoved"),
-	/**Represents the claiming of a wallet.*/
+	/** WALLET_CLAIMED */
 	WALLET_CLAIMED UMETA(DisplayName = "WalletClaimed"),
-	/**Represents the entry of a wrong PIN.*/
+	/** WRONG_PIN_ENTERED */
 	WRONG_PIN_ENTERED UMETA(DisplayName = "WrongPinEntered"),
-	/**Represents the reaching of the maximum number of PIN tries.*/
+	/** PIN_MAX_TRIES_REACHED */
 	PIN_MAX_TRIES_REACHED UMETA(DisplayName = "PinMaxTriesReached"),
-	/**Represents the successful validation of a PIN.*/
+	/** PIN_SUCCESSFULLY_VALIDATED */
 	PIN_SUCCESSFULLY_VALIDATED UMETA(DisplayName = "PinSuccessfullyValidated"),
+	/** SIGNING_METHOD_CREATED */
+	SIGNING_METHOD_CREATED UMETA(DisplayName = "SigningMethodCreated"),
+	/** SIGNING_METHOD_UPDATED */
+	SIGNING_METHOD_UPDATED UMETA(DisplayName = "SigningMethodUpdated"),
+	/** SIGNING_METHOD_DELETED */
+	SIGNING_METHOD_DELETED UMETA(DisplayName = "SigningMethodDeleted"),
+	/** SIGNING_METHOD_SUCCESSFULLY_VALIDATED */
+	SIGNING_METHOD_SUCCESSFULLY_VALIDATED UMETA(DisplayName = "SigningMethodSuccessfullyValidated"),
+	/** SIGNING_METHOD_VALIDATION_FAILED */
+	SIGNING_METHOD_VALIDATION_FAILED UMETA(DisplayName = "SigningMethodValidationFailed"),
 };
 
-/*
-* Transaction State Enumeration
+/**
+* EVyTransactionRequestState
+*/
+UENUM(BlueprintType)
+enum class EVyTransactionRequestState : uint8
+{
+	/** SAVED */
+	SAVED UMETA(DisplayName = "Saved"),
+	/** READY */
+	READY UMETA(DisplayName = "Ready"),
+	/** PENDING */
+	PENDING UMETA(DisplayName = "Pending"),
+	/** SUCCEEDED */
+	SUCCEEDED UMETA(DisplayName = "Succeeded"),
+	/** FAILED */
+	FAILED UMETA(DisplayName = "Failed"),
+	/** OVERRIDDEN */
+	OVERRIDDEN UMETA(DisplayName = "Overridden"),
+	/** EXPIRED */
+	EXPIRED UMETA(DisplayName = "Expired"),
+	/** CANCELED */
+	CANCELED UMETA(DisplayName = "Canceled"),
+	/** UNKNOWN */
+	UNKNOWN UMETA(DisplayName = "Unknown"),
+};
+
+/**
+* EVyTransferType
+*/
+UENUM(BlueprintType)
+enum class EVyTransferType : uint8
+{
+	/** TRANSFER */
+	TRANSFER UMETA(DisplayName = "Transfer"),
+	/** TOKEN_TRANSFER */
+	TOKEN_TRANSFER UMETA(DisplayName = "TokenTransfer"),
+	/** NFT_TRANSFER */
+	NFT_TRANSFER UMETA(DisplayName = "NftTransfer"),
+	/** CONTRACT_EXECUTION */
+	CONTRACT_EXECUTION UMETA(DisplayName = "ContractExecution"),
+	/** GAS_TRANSFER */
+	GAS_TRANSFER UMETA(DisplayName = "GasTransfer"),
+	/** MULTI_TRANSFER */
+	MULTI_TRANSFER UMETA(DisplayName = "MultiTransfer"),
+};
+
+/**
+* EVyTransactionState
 */
 UENUM(BlueprintType)
 enum class EVyTransactionState : uint8
 {
-	/**Represents an unknown transaction state.*/
-	UNKNOWN UMETA(DisplayName = "Unknown"),
-	/**Represents a pending transaction state.*/
+	/** PENDING */
 	PENDING UMETA(DisplayName = "Pending"),
-	/**Represents a failed transaction state.*/
-	FAILED UMETA(DisplayName = "Failed"),
-	/**Represents a succeeded transaction state.*/
+	/** SUCCEEDED */
 	SUCCEEDED UMETA(DisplayName = "Succeeded"),
-};
-
-/*
-* Order Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyOrderType : uint8
-{
-	/**Represents a sell order.*/
-	SELL UMETA(DisplayName = "Sell"),
-	/**Represents a buy order.*/
-	BUY UMETA(DisplayName = "Buy"),
-};
-
-/*
-* Exchange Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyExchange : uint8
-{
-	/**Represents the AvaxWavax exchange.*/
-	AVAX_WAVAX UMETA(DisplayName = "AvaxWavax"),
-	/**Represents the BscWbnb exchange.*/
-	BSC_WBNB UMETA(DisplayName = "BscWbnb"),
-	/**Represents the Vexchange exchange.*/
-	VEXCHANGE UMETA(DisplayName = "Vexchange"),
-	/**Represents the Uniswap exchange.*/
-	UNISWAP UMETA(DisplayName = "Uniswap"),
-	/**Represents the Totle exchange.*/
-	TOTLE UMETA(DisplayName = "Totle"),
-	/**Represents the OneInch exchange.*/
-	ONE_INCH UMETA(DisplayName = "OneInch"),
-};
-
-/*
-* Currency Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyCurrencyType : uint8
-{
-	/**Represents the USDC currency.*/
-	USDC UMETA(DisplayName = "Usdc"),
-	/**Represents the VENS currency.*/
-	VENS UMETA(DisplayName = "Vens"),
-};
-
-/*
-* Verification State Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyVerificationState : uint8
-{
-	/**Represents a verified state.*/
-	VERIFIED UMETA(DisplayName = "Verified"),
-	/**Represents a state with no verification.*/
-	NO_VERIFICATION UMETA(DisplayName = "NoVerification"),
-	/**Represents a state indicating fraud.*/
-	FRAUD UMETA(DisplayName = "Fraud"),
-};
-
-/*
-* Offer Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyOfferType : uint8
-{
-	/**Represents an auction offer.*/
-	AUCTION UMETA(DisplayName = "Auction"),
-	/**Represents a sale offer.*/
-	SALE UMETA(DisplayName = "Sale"),
-};
-
-/*
-* Offer State Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyOfferState : uint8
-{
-	/**Represents a new offer state.*/
-	NEW UMETA(DisplayName = "New"),
-	/**Represents a waiting for association offer state.*/
-	WAITING_FOR_ASSOCIATION UMETA(DisplayName = "WaitingForAssociation"),
-	/**Represents an initiating offer state.*/
-	INITIATING_OFFER UMETA(DisplayName = "InitiatingOffer"),
-	/**Represents a ready offer state.*/
-	READY UMETA(DisplayName = "Ready"),
-	/**Represents a refused offer state.*/
-	REFUSED UMETA(DisplayName = "Refused"),
-	/**Represents a closed offer state.*/
-	CLOSED UMETA(DisplayName = "Closed"),
-	/**Represents a terminated offer state.*/
-	TERMINATED UMETA(DisplayName = "Terminated"),
-	/**Represents an error offer state.*/
-	ERROR UMETA(DisplayName = "Error"),
-};
-
-/*
-* Visibility Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyVisibilityType : uint8
-{
-	/**Represents a public visibility type.*/
-	PUBLIC UMETA(DisplayName = "Public"),
-	/**Represents an unlisted visibility type.*/
-	UNLISTED UMETA(DisplayName = "Unlisted"),
-	/**Represents a private visibility type.*/
-	PRIVATE UMETA(DisplayName = "Private"),
-};
-
-/*
-* User Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyUserType : uint8
-{
-	/**Represents a sub user.*/
-	SUB_USER UMETA(DisplayName = "SubUser"),
-};
-
-/*
-* Trading Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyTradingType : uint8
-{
-	/**Represents a deposit transaction.*/
-	DEPOSIT UMETA(DisplayName = "Deposit"),
-	/**Represents a withdrawal transaction.*/
-	WITHDRAWAL UMETA(DisplayName = "Withdrawal"),
-};
-
-/*
-* Order State Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyOrderState : uint8
-{
-	/**Represents an approved order.*/
-	APPROVED UMETA(DisplayName = "Approved"),
-	/**Represents an order that is requesting approval.*/
-	REQUESTING_APPROVAL UMETA(DisplayName = "RequestingApproval"),
-	/**Represents a pending order.*/
-	PENDING UMETA(DisplayName = "Pending"),
-	/**Represents a paid order.*/
-	PAID UMETA(DisplayName = "Paid"),
-	/**Represents a completed order.*/
-	COMPLETED UMETA(DisplayName = "Completed"),
-	/**Represents a failed order.*/
+	/** FAILED */
 	FAILED UMETA(DisplayName = "Failed"),
-	/**Represents a canceled order.*/
+	/** OVERRIDDEN */
+	OVERRIDDEN UMETA(DisplayName = "Overridden"),
+	/** EXPIRED */
+	EXPIRED UMETA(DisplayName = "Expired"),
+	/** CANCELED */
 	CANCELED UMETA(DisplayName = "Canceled"),
-	/**Represents an order that is waiting for funds.*/
-	WAITING_FOR_FUNDS UMETA(DisplayName = "WaitingForFunds"),
+	/** UNKNOWN */
+	UNKNOWN UMETA(DisplayName = "Unknown"),
 };
 
-/*
-* Fulfillment State Enumeration
+/**
+* EVySignatureType
 */
 UENUM(BlueprintType)
-enum class EVyFulfillmentState : uint8
+enum class EVySignatureType : uint8
 {
-	/**Represents a queued fulfillment state.*/
-	QUEUED UMETA(DisplayName = "Queued"),
-	/**Represents a processing fulfillment state.*/
-	PROCESSING UMETA(DisplayName = "Processing"),
-	/**Represents a completed fulfillment state.*/
-	COMPLETED UMETA(DisplayName = "Completed"),
-	/**Represents an error fulfillment state.*/
-	ERROR UMETA(DisplayName = "Error"),
-	/**Represents a fulfillment state waiting for association.*/
-	WAITING_FOR_ASSOCIATION UMETA(DisplayName = "WaitingForAssociation"),
+	/** HEX_SIGNATURE */
+	HEX_SIGNATURE UMETA(DisplayName = "HexSignature"),
+	/** SUBMITTED_AND_SIGNED_TRANSACTION_SIGNATURE */
+	SUBMITTED_AND_SIGNED_TRANSACTION_SIGNATURE UMETA(DisplayName = "SubmittedAndSignedTransactionSignature"),
+	/** TRANSACTION_SIGNATURE */
+	TRANSACTION_SIGNATURE UMETA(DisplayName = "TransactionSignature"),
+	/** RAW_SIGNATURE */
+	RAW_SIGNATURE UMETA(DisplayName = "RawSignature"),
 };
 
-/*
-* Fulfillment Type Enumeration
+/**
+* EVySignatureRequestType
 */
 UENUM(BlueprintType)
-enum class EVyFulfillmentType : uint8
+enum class EVySignatureRequestType : uint8
 {
-	/**Represents a reimbursement fulfillment.*/
-	REIMBURSEMENT UMETA(DisplayName = "Reimbursement"),
-	/**Represents a termination fulfillment.*/
-	TERMINATION UMETA(DisplayName = "Termination"),
-	/**Represents a purchase fulfillment.*/
-	PURCHASE UMETA(DisplayName = "Purchase"),
+	/** AETERNITY_RAW */
+	AETERNITY_RAW UMETA(DisplayName = "AeternityRaw"),
+	/** AETERNITY_TRANSACTION */
+	AETERNITY_TRANSACTION UMETA(DisplayName = "AeternityTransaction"),
+	/** BITCOIN_TRANSACTION */
+	BITCOIN_TRANSACTION UMETA(DisplayName = "BitcoinTransaction"),
+	/** BSC_RAW */
+	BSC_RAW UMETA(DisplayName = "BscRaw"),
+	/** BSC_TRANSACTION */
+	BSC_TRANSACTION UMETA(DisplayName = "BscTransaction"),
+	/** BSC_EIP712 */
+	BSC_EIP712 UMETA(DisplayName = "BscEip712"),
+	/** AVAC_RAW */
+	AVAC_RAW UMETA(DisplayName = "AvacRaw"),
+	/** AVAC_TRANSACTION */
+	AVAC_TRANSACTION UMETA(DisplayName = "AvacTransaction"),
+	/** AVAC_EIP712 */
+	AVAC_EIP712 UMETA(DisplayName = "AvacEip712"),
+	/** ETHEREUM_RAW */
+	ETHEREUM_RAW UMETA(DisplayName = "EthereumRaw"),
+	/** ETHEREUM_EIP712 */
+	ETHEREUM_EIP712 UMETA(DisplayName = "EthereumEip712"),
+	/** ETHEREUM_TRANSACTION */
+	ETHEREUM_TRANSACTION UMETA(DisplayName = "EthereumTransaction"),
+	/** GOCHAIN_RAW */
+	GOCHAIN_RAW UMETA(DisplayName = "GochainRaw"),
+	/** GOCHAIN_TRANSACTION */
+	GOCHAIN_TRANSACTION UMETA(DisplayName = "GochainTransaction"),
+	/** HEDERA_HBAR_TRANSFER */
+	HEDERA_HBAR_TRANSFER UMETA(DisplayName = "HederaHbarTransfer"),
+	/** HEDERA_TOKEN_TRANSFER */
+	HEDERA_TOKEN_TRANSFER UMETA(DisplayName = "HederaTokenTransfer"),
+	/** HEDERA_NFT_TRANSFER */
+	HEDERA_NFT_TRANSFER UMETA(DisplayName = "HederaNftTransfer"),
+	/** HEDERA_TOKEN_ASSOCIATION */
+	HEDERA_TOKEN_ASSOCIATION UMETA(DisplayName = "HederaTokenAssociation"),
+	/** HEDERA_TOKEN_CREATION */
+	HEDERA_TOKEN_CREATION UMETA(DisplayName = "HederaTokenCreation"),
+	/** HEDERA_TOKEN_MINT */
+	HEDERA_TOKEN_MINT UMETA(DisplayName = "HederaTokenMint"),
+	/** HEDERA_RAW */
+	HEDERA_RAW UMETA(DisplayName = "HederaRaw"),
+	/** HEDERA_TRANSACTION */
+	HEDERA_TRANSACTION UMETA(DisplayName = "HederaTransaction"),
+	/** HEDERA_MULTI_TRANSFER */
+	HEDERA_MULTI_TRANSFER UMETA(DisplayName = "HederaMultiTransfer"),
+	/** HEDERA_APPROVE_ALLOWANCE */
+	HEDERA_APPROVE_ALLOWANCE UMETA(DisplayName = "HederaApproveAllowance"),
+	/** LITECOIN_TRANSACTION */
+	LITECOIN_TRANSACTION UMETA(DisplayName = "LitecoinTransaction"),
+	/** MATIC_RAW */
+	MATIC_RAW UMETA(DisplayName = "MaticRaw"),
+	/** MATIC_TRANSACTION */
+	MATIC_TRANSACTION UMETA(DisplayName = "MaticTransaction"),
+	/** MATIC_EIP712 */
+	MATIC_EIP712 UMETA(DisplayName = "MaticEip712"),
+	/** NEO_CONTRACT_EXECUTION */
+	NEO_CONTRACT_EXECUTION UMETA(DisplayName = "NeoContractExecution"),
+	/** NEO_GAS_TRANSACTION */
+	NEO_GAS_TRANSACTION UMETA(DisplayName = "NeoGasTransaction"),
+	/** NEO_MESSAGE */
+	NEO_MESSAGE UMETA(DisplayName = "NeoMessage"),
+	/** NEO_NATIVE_TRANSACTION */
+	NEO_NATIVE_TRANSACTION UMETA(DisplayName = "NeoNativeTransaction"),
+	/** VECHAIN_TRANSACTION */
+	VECHAIN_TRANSACTION UMETA(DisplayName = "VechainTransaction"),
+	/** VECHAIN_RAW */
+	VECHAIN_RAW UMETA(DisplayName = "VechainRaw"),
+	/** IMX_RAW */
+	IMX_RAW UMETA(DisplayName = "ImxRaw"),
+	/** IMX_EIP712 */
+	IMX_EIP712 UMETA(DisplayName = "ImxEip712"),
+	/** IMX_TRANSFER */
+	IMX_TRANSFER UMETA(DisplayName = "ImxTransfer"),
+	/** IMX_ERC20_TRANSFER */
+	IMX_ERC20_TRANSFER UMETA(DisplayName = "ImxErc20Transfer"),
+	/** IMX_ERC721_TRANSFER */
+	IMX_ERC721_TRANSFER UMETA(DisplayName = "ImxErc721Transfer"),
+	/** IMX_COLLECTION_CREATION */
+	IMX_COLLECTION_CREATION UMETA(DisplayName = "ImxCollectionCreation"),
+	/** IMX_PROJECT_CREATION */
+	IMX_PROJECT_CREATION UMETA(DisplayName = "ImxProjectCreation"),
+	/** IMX_METADATA_SCHEMA_CREATION */
+	IMX_METADATA_SCHEMA_CREATION UMETA(DisplayName = "ImxMetadataSchemaCreation"),
+	/** IMX_TOKEN_MINT */
+	IMX_TOKEN_MINT UMETA(DisplayName = "ImxTokenMint"),
+	/** ARBITRUM_RAW */
+	ARBITRUM_RAW UMETA(DisplayName = "ArbitrumRaw"),
+	/** ARBITRUM_TRANSACTION */
+	ARBITRUM_TRANSACTION UMETA(DisplayName = "ArbitrumTransaction"),
+	/** ARBITRUM_EIP712 */
+	ARBITRUM_EIP712 UMETA(DisplayName = "ArbitrumEip712"),
+	/** BASE_RAW */
+	BASE_RAW UMETA(DisplayName = "BaseRaw"),
+	/** BASE_TRANSACTION */
+	BASE_TRANSACTION UMETA(DisplayName = "BaseTransaction"),
+	/** BASE_EIP712 */
+	BASE_EIP712 UMETA(DisplayName = "BaseEip712"),
+	/** XPLA_RAW */
+	XPLA_RAW UMETA(DisplayName = "XplaRaw"),
+	/** XPLA_TRANSACTION */
+	XPLA_TRANSACTION UMETA(DisplayName = "XplaTransaction"),
+	/** OPTIMISM_RAW */
+	OPTIMISM_RAW UMETA(DisplayName = "OptimismRaw"),
+	/** OPTIMISM_TRANSACTION */
+	OPTIMISM_TRANSACTION UMETA(DisplayName = "OptimismTransaction"),
+	/** OPTIMISM_EIP712 */
+	OPTIMISM_EIP712 UMETA(DisplayName = "OptimismEip712"),
+	/** SOLANA_TRANSACTION */
+	SOLANA_TRANSACTION UMETA(DisplayName = "SolanaTransaction"),
+	/** SOLANA_RAW */
+	SOLANA_RAW UMETA(DisplayName = "SolanaRaw"),
+	/** SUI_RAW */
+	SUI_RAW UMETA(DisplayName = "SuiRaw"),
 };
 
-/*
-* Collection Source Enumeration
+/**
+* EVyBuildSignatureRequestType
 */
 UENUM(BlueprintType)
-enum class EVyCollectionSource : uint8
+enum class EVyBuildSignatureRequestType : uint8
 {
-	/**Represents a collection source from content management.*/
-	CONTENT_MANAGEMENT UMETA(DisplayName = "ContentManagement"),
-	/**Represents a generated collection source.*/
-	GENERATED UMETA(DisplayName = "Generated"),
+	/** MESSAGE */
+	MESSAGE UMETA(DisplayName = "Message"),
+	/** EIP712 */
+	EIP712 UMETA(DisplayName = "Eip712"),
 };
 
-/*
-* Relation Type Enumeration
+/**
+* EVyStatus
 */
 UENUM(BlueprintType)
-enum class EVyRelationType : uint8
+enum class EVyStatus : uint8
 {
-	/**Represents a buyer.*/
-	BUYER UMETA(DisplayName = "Buyer"),
-	/**Represents a seller.*/
-	SELLER UMETA(DisplayName = "Seller"),
-	/**Represents a bidder.*/
-	BIDDER UMETA(DisplayName = "Bidder"),
-};
-
-/*
-* Credit History Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyCreditHistoryType : uint8
-{
-	/**Represents a deposit transaction.*/
-	DEPOSIT UMETA(DisplayName = "Deposit"),
-	/**Represents a withdrawal transaction.*/
-	WITHDRAWAL UMETA(DisplayName = "Withdrawal"),
-	/**Represents a purchase transaction.*/
-	PURCHASE UMETA(DisplayName = "Purchase"),
-	/**Represents a market fee transaction.*/
-	MARKET_FEE UMETA(DisplayName = "MarketFee"),
-	/**Represents a contract owner fee transaction.*/
-	CONTRACT_OWNER_FEE UMETA(DisplayName = "ContractOwnerFee"),
-	/**Represents a sell transaction.*/
-	SELL UMETA(DisplayName = "Sell"),
-	/**Represents a commission transaction.*/
-	COMMISSION UMETA(DisplayName = "Commission"),
-	/**Represents a genesis transaction.*/
-	GENESIS UMETA(DisplayName = "Genesis"),
-	/**Represents a reward for buying an offer.*/
-	OFFER_BOUGHT_REWARD UMETA(DisplayName = "OfferBoughtReward"),
-	/**Represents a reward for placing a bid.*/
-	BID_PLACED_REWARD UMETA(DisplayName = "BidPlacedReward"),
-	/**Represents a reward for selling an offer.*/
-	OFFER_SOLD_REWARD UMETA(DisplayName = "OfferSoldReward"),
-	/**Represents a reward for making a deposit.*/
-	DEPOSIT_REWARD UMETA(DisplayName = "DepositReward"),
-	/**Represents a reward for a verified listing.*/
-	VERIFIED_LISTING_REWARD UMETA(DisplayName = "VerifiedListingReward"),
-	/**Represents a transaction fee for creating an offer.*/
-	OFFER_CREATED_TX_FEE UMETA(DisplayName = "OfferCreatedTxFee"),
-	/**Represents a daily VENS reward.*/
-	DAILY_VENS_REWARD UMETA(DisplayName = "DailyVensReward"),
-	/**Represents a credit from the reward pool.*/
-	REWARD_POOL_CREDIT UMETA(DisplayName = "RewardPoolCredit"),
-	/**Represents a community reward.*/
-	COMMUNITY_REWARD UMETA(DisplayName = "CommunityReward"),
-};
-
-/*
-* Reference Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyReferenceType : uint8
-{
-	/**Represents a fulfillment reference.*/
-	FULFILLMENT UMETA(DisplayName = "Fulfillment"),
-	/**Represents an offer reference.*/
-	OFFER UMETA(DisplayName = "Offer"),
-	/**Represents an order reference.*/
-	ORDER UMETA(DisplayName = "Order"),
-	/**Represents a reward campaign reference.*/
-	REWARD_CAMPAIGN UMETA(DisplayName = "RewardCampaign"),
-	/**Represents no reference.*/
-	NONE UMETA(DisplayName = "None"),
-};
-
-/*
-* Credit History Fee Type Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyCreditHistoryFeeType : uint8
-{
-	/**Represents a deposit fee.*/
-	DEPOSIT UMETA(DisplayName = "Deposit"),
-	/**Represents a withdrawal fee.*/
-	WITHDRAWAL UMETA(DisplayName = "Withdrawal"),
-	/**Represents a purchase fee.*/
-	PURCHASE UMETA(DisplayName = "Purchase"),
-	/**Represents a market fee.*/
-	MARKET_FEE UMETA(DisplayName = "MarketFee"),
-	/**Represents a contract owner fee.*/
-	CONTRACT_OWNER_FEE UMETA(DisplayName = "ContractOwnerFee"),
-	/**Represents a genesis fee.*/
-	GENESIS UMETA(DisplayName = "Genesis"),
-	/**Represents a reward for buying an offer.*/
-	OFFER_BOUGHT_REWARD UMETA(DisplayName = "OfferBoughtReward"),
-	/**Represents a reward for placing a bid.*/
-	BID_PLACED_REWARD UMETA(DisplayName = "BidPlacedReward"),
-	/**Represents a reward for selling an offer.*/
-	OFFER_SOLD_REWARD UMETA(DisplayName = "OfferSoldReward"),
-	/**Represents a reward for depositing.*/
-	DEPOSIT_REWARD UMETA(DisplayName = "DepositReward"),
-	/**Represents a reward for a verified listing.*/
-	VERIFIED_LISTING_REWARD UMETA(DisplayName = "VerifiedListingReward"),
-	/**Represents a fee for creating an offer transaction.*/
-	OFFER_CREATED_TX_FEE UMETA(DisplayName = "OfferCreatedTxFee"),
-	/**Represents a daily VENS reward.*/
-	DAILY_VENS_REWARD UMETA(DisplayName = "DailyVensReward"),
-	/**Represents a credit to the reward pool.*/
-	REWARD_POOL_CREDIT UMETA(DisplayName = "RewardPoolCredit"),
-	/**Represents a community reward.*/
-	COMMUNITY_REWARD UMETA(DisplayName = "CommunityReward"),
-};
-
-/*
-* Credit History State Enumeration
-*/
-UENUM(BlueprintType)
-enum class EVyCreditHistoryState : uint8
-{
-	/**Represents a pending credit history state.*/
+	/** PENDING */
 	PENDING UMETA(DisplayName = "Pending"),
-	/**Represents a failed credit history state.*/
+	/** SUCCEEDED */
+	SUCCEEDED UMETA(DisplayName = "Succeeded"),
+	/** FAILED */
 	FAILED UMETA(DisplayName = "Failed"),
-	/**Represents a successful credit history state.*/
-	SUCCESS UMETA(DisplayName = "Success"),
+	/** PROCESSING */
+	PROCESSING UMETA(DisplayName = "Processing"),
 };
 
-/*
-* Company Wallet Type Enumeration
+/**
+* EVyMediaType
 */
 UENUM(BlueprintType)
-enum class EVyCompanyWalletType : uint8
+enum class EVyMediaType : uint8
 {
-	/**Represents a deployer wallet.*/
-	DEPLOYER UMETA(DisplayName = "Deployer"),
-	/**Represents a funder wallet.*/
-	FUNDER UMETA(DisplayName = "Funder"),
-	/**Represents a company minter wallet.*/
-	COMPANY_MINTER UMETA(DisplayName = "CompanyMinter"),
-	/**Represents a minter wallet.*/
-	MINTER UMETA(DisplayName = "Minter"),
+	/** image */
+	IMAGE UMETA(DisplayName = "Image"),
+	/** banner */
+	BANNER UMETA(DisplayName = "Banner"),
+	/** instagram */
+	INSTAGRAM UMETA(DisplayName = "Instagram"),
+	/** twitter */
+	TWITTER UMETA(DisplayName = "Twitter"),
+	/** facebook */
+	FACEBOOK UMETA(DisplayName = "Facebook"),
+	/** discord */
+	DISCORD UMETA(DisplayName = "Discord"),
+	/** medium */
+	MEDIUM UMETA(DisplayName = "Medium"),
+	/** twitch */
+	TWITCH UMETA(DisplayName = "Twitch"),
+	/** telegram */
+	TELEGRAM UMETA(DisplayName = "Telegram"),
+	/** youtube */
+	YOUTUBE UMETA(DisplayName = "Youtube"),
 };
 
-/*
-* Storage Type Enumeration
+/**
+* EVyTokenPropertyType
 */
 UENUM(BlueprintType)
-enum class EVyStorageType : uint8
+enum class EVyTokenPropertyType : uint8
 {
-	/**Represents cloud storage.*/
-	CLOUD UMETA(DisplayName = "Cloud"),
-	/**Represents IPFS storage.*/
-	IPFS UMETA(DisplayName = "Ipfs"),
-	/**Represents custom storage.*/
-	CUSTOM UMETA(DisplayName = "Custom"),
+	/** name */
+	NAME UMETA(DisplayName = "Name"),
+	/** description */
+	DESCRIPTION UMETA(DisplayName = "Description"),
+	/** externalUrl */
+	EXTERNALURL UMETA(DisplayName = "ExternalUrl"),
+	/** image */
+	IMAGE UMETA(DisplayName = "Image"),
+	/** backgroundColor */
+	BACKGROUNDCOLOR UMETA(DisplayName = "BackgroundColor"),
+};
+
+/**
+* EVyTokenAttributeType
+*/
+UENUM(BlueprintType)
+enum class EVyTokenAttributeType : uint8
+{
+	/** property */
+	PROPERTY UMETA(DisplayName = "Property"),
+	/** stat */
+	STAT UMETA(DisplayName = "Stat"),
+	/** boost */
+	BOOST UMETA(DisplayName = "Boost"),
+};
+
+/**
+* EVyOnChainState
+*/
+UENUM(BlueprintType)
+enum class EVyOnChainState : uint8
+{
+	/** QUEUED */
+	QUEUED UMETA(DisplayName = "Queued"),
+	/** PROCESSING */
+	PROCESSING UMETA(DisplayName = "Processing"),
+	/** PENDING */
+	PENDING UMETA(DisplayName = "Pending"),
+	/** MINT_PENDING */
+	MINT_PENDING UMETA(DisplayName = "MintPending"),
+	/** MINT_SUCCEEDED */
+	MINT_SUCCEEDED UMETA(DisplayName = "MintSucceeded"),
+	/** SUCCEEDED */
+	SUCCEEDED UMETA(DisplayName = "Succeeded"),
+	/** MINT_FAILED */
+	MINT_FAILED UMETA(DisplayName = "MintFailed"),
+	/** FAILED */
+	FAILED UMETA(DisplayName = "Failed"),
+};
+
+/**
+* EVyRampProviderType
+*/
+UENUM(BlueprintType)
+enum class EVyRampProviderType : uint8
+{
+	/** TRANSAK */
+	TRANSAK UMETA(DisplayName = "Transak"),
+	/** MOONPAY */
+	MOONPAY UMETA(DisplayName = "Moonpay"),
+	/** RAMP_NETWORK */
+	RAMP_NETWORK UMETA(DisplayName = "RampNetwork"),
+};
+
+/**
+* EVyPayWebhookAuthType
+*/
+UENUM(BlueprintType)
+enum class EVyPayWebhookAuthType : uint8
+{
+	/** BASIC_AUTHENTICATION */
+	BASIC_AUTHENTICATION UMETA(DisplayName = "BasicAuthentication"),
+	/** API_KEY */
+	API_KEY UMETA(DisplayName = "ApiKey"),
 };

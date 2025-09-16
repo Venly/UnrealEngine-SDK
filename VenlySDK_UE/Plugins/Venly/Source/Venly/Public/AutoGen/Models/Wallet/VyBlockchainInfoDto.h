@@ -1,25 +1,28 @@
 #pragma once
 #include "Models/VyCoreModels.h"
-
 #include "VyBlockchainInfoDto.generated.h"
 
-/*
-* Blockchain information data transfer object
+/**
+* Model [FVyBlockchainInfoDto]
 */
 USTRUCT(BlueprintType)
 struct VENLY_API FVyBlockchainInfoDto : public FVyDTO
 {
 	GENERATED_BODY()
-	/**The current block number*/
+
+	/** The current block number (_Keep in mind that the information is dynamic, and the block number will continue to increase as new blocks are added to the blockchain._) */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") int BlockNumber;
-	/**The number of confirmations required for a transaction*/
+	/** The number of confirmations required for a transaction to be considered secure or finalized */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") int RequiredConfirmations;
-	/**The ID of the blockchain chain*/
+	/** Chain ID (_Chain Identifier_) is a unique identifier assigned to each specific blockchain network */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") int ChainId;
+
 };
 
-
-UCLASS(BlueprintType)
+/**
+* Class Reference [UVyBlockchainInfoDtoRef]
+*/
+UCLASS()
 class VENLY_API UVyBlockchainInfoDtoRef : public UObject
 {
 	GENERATED_BODY()

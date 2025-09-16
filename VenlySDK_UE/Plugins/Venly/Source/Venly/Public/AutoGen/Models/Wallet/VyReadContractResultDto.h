@@ -1,23 +1,27 @@
 #pragma once
 #include "Models/VyCoreModels.h"
-
+#include "Misc/VyOptJsonToken.h"
 #include "VyReadContractResultDto.generated.h"
 
-/*
-* Result of reading a contract
+/**
+* Model [FVyReadContractResultDto]
 */
 USTRUCT(BlueprintType)
 struct VENLY_API FVyReadContractResultDto : public FVyDTO
 {
 	GENERATED_BODY()
-	/**The type of the result*/
+
+	/** The type of the response value from the contract read */
 	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Type;
-	/**The value of the result*/
-	UPROPERTY(BlueprintReadWrite, Category="Venly") FString Value;
+	/** The response value from the contract read */
+	UPROPERTY(BlueprintReadWrite, Category="Venly") FVyJsonToken Value;
+
 };
 
-
-UCLASS(BlueprintType)
+/**
+* Class Reference [UVyReadContractResultDtoRef]
+*/
+UCLASS()
 class VENLY_API UVyReadContractResultDtoRef : public UObject
 {
 	GENERATED_BODY()

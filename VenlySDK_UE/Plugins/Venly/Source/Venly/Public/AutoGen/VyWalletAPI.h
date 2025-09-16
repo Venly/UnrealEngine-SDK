@@ -3,357 +3,893 @@
 #include "CoreMinimal.h"
 #include "Subsystems/EngineSubsystem.h"
 #include "Models/VyCoreModels.h"
-#include "AutoGen/VyEnums_generated.h"
-#include "AutoGen/FnModels/Wallet/VyWalletDelegates.h"
-#include "AutoGen/FnModels/Wallet/VySignTransaction_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyReadContract_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyCancelTransaction_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyTransferMultiToken_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetWalletEvents_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetTradingPairs_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetTransactionFees_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyImportWalletWifPassphrase_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyUpdateSecurity_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyIsValidSignature_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyTransferNativeToken_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetAllMultiTokenBalances_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyImportWalletKeyStore_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetCryptoTokenBalance_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyImportWalletPrivateKey_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyTransferGas_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetWallets_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyUpdateMetadata_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetSupportedWalletChains_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetClientsStatistics_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetNativeBalance_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetCryptoTokenBalances_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetCryptoTokenBalancesByAddress_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetMultiTokenBalances_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyExportWallet_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyTransferCryptoToken_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetWallet_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyImportWalletMigration_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetBlockchainInfo_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetNativeBalanceByAddress_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyCreateWallet_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyIsValidWalletAddress_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetMultiTokenBalancesByAddress_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetTransactionInfo_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetExchangeRate_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyImportWalletWif_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyResubmitTransaction_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyExecuteContract_Wallet.h"
-#include "AutoGen/FnModels/Wallet/VyGetCryptoTokenBalanceByAddress_Wallet.h"
 
-
+#include "Autogen/FnModels/Wallet/VyWalletDelegates.h"
+#include "Autogen/FnModels/Wallet/VyCheckHealthWalletApi_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetUsers_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateUser_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetUser_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyUpdateUserReference_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateSigningMethod_Pin_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateSigningMethod_EmergencyCode_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateSigningMethod_Biometric_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateSigningMethod_Password_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyUpdateSigningMethod_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetWallet_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyUpdateWallet_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetWallets_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateWallet_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyExportWallet_Keystore_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyExportWallet_PrivateKey_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyImportWallet_KeyStore_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyImportWallet_PrivateKey_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyImportWallet_Wif_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyImportWallet_Migration_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyValidateWallet_Wallet.h"
+#include "Autogen/VyEnums_generated.h"
+#include "Autogen/FnModels/Wallet/VyGetWalletEvents_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetNativeBalanceByWalletId_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetErc20TokensByWalletId_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetErc20TokenByWalletId_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetTokenAssociationsForHedera_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetNativeBalanceByWalletAddress_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetErc20TokensByWalletAddress_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetErc20TokenByWalletAddress_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetTransactions_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateTransaction_ContractExecution_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateTransaction_GasTransfer_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateTransaction_MultiTransfer_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateTransaction_NftTransfer_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateTransaction_TokenTransfer_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateTransaction_Transfer_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyConfirmTransaction_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyExecuteTransactionByUuid_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyExecuteTransaction_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetTransactionStatus_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetGasPrice_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetSignatureInfo_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCreateSignature_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyConfirmSignature_Wallet.h"
+#include "Autogen/FnModels/Wallet/VySignSignatureById_HexSignature_Wallet.h"
+#include "Autogen/FnModels/Wallet/VySignSignatureById_RawSignature_Wallet.h"
+#include "Autogen/FnModels/Wallet/VySignSignatureById_SubmittedAndSignedTransactionSignature_Wallet.h"
+#include "Autogen/FnModels/Wallet/VySignSignatureById_TransactionSignature_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyBuildSignatureRequest_Eip712_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyBuildSignatureRequest_Message_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyVerifySignature_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetSignatureInfoById_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyResubmitTransaction_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyCancelTransaction_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyReadContract_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyEncodeContract_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyDecodeContract_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyLinkWalletToUser_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetNftsByWalletId_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetNftBalances_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetNftsByWalletAddress_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetNftContract_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetNft_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetWalletsContainingTokenIdFrom_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetTokenAllowancesForHedera_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetWalletsContainingTokensFrom_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetBlockchainInfo_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetSupportedWalletChains_Wallet.h"
+#include "Autogen/FnModels/Wallet/VyGetPublicKey_Wallet.h"
 #include "VyWalletAPI.generated.h"
-
 class UVyCore;
-UCLASS(NotBlueprintType)
+UCLASS(BlueprintType)
 class VENLY_API UVyWalletAPI : public UEngineSubsystem
 {
 	GENERATED_BODY()
-	
+
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
-	
+
 	public:
-	
+
 	UFUNCTION(BlueprintPure, BlueprintInternalUseOnly, Category="Venly|Wallet")
 	static UVyWalletAPI* Get() { return GEngine->GetEngineSubsystem<UVyWalletAPI>(); }
-	
-	/*
-	* Retrieves a list of wallets based on the provided query parameters.
-	* @param Query - The query parameters used to filter the wallets.
-	* @param OnComplete - The callback function called when the wallet retrieval operation is complete. (Contains a FVyGetWalletsResponse)
-	*/
-	void GetWallets(const FVyQuery_GetWallets& Query, const FVyOnGetWalletsComplete& OnComplete) const;
-	
-	/*
-	* Creates a new wallet for the application.
-	* @param Params - The required parameters to create the wallet.
-	* @param OnComplete - The callback function called when the wallet creation operation is complete. (Contains a FVyCreateWalletResponse)
-	*/
-	void CreateWallet(const FVyCreateWalletRequest& Params, const FVyOnCreateWalletComplete& OnComplete) const;
-	
-	/*
-	* Exports a wallet with the specified ID.
-	* @param WalletId - The ID of the wallet to export.
-	* @param Params - The required parameters for exporting the wallet.
-	* @param OnComplete - The callback function called when the wallet export operation is complete. (Contains a FVyExportWalletResponse)
-	*/
-	void ExportWallet(FString WalletId, const FVyExportWalletRequest& Params, const FVyOnExportWalletComplete& OnComplete) const;
-	
-	/*
-	* Imports a wallet using a keystore password.
-	* @param Params - The required parameters to import the wallet using a keystore password.
-	* @param OnComplete - The callback function called when the wallet import operation is complete. (Contains a FVyImportWalletKeyStoreResponse)
-	*/
-	void ImportWalletKeyStore(const FVyKeystorePasswordWalletImportRequest& Params, const FVyOnImportWalletKeyStoreComplete& OnComplete) const;
-	
-	/*
-	* Imports a wallet using a private key.
-	* @param Params - The required parameters to import the wallet using a private key.
-	* @param OnComplete - The callback function called when the wallet import operation is complete. (Contains a FVyImportWalletPrivateKeyResponse)
-	*/
-	void ImportWalletPrivateKey(const FVyPrivateKeyWalletImportRequest& Params, const FVyOnImportWalletPrivateKeyComplete& OnComplete) const;
-	
-	/*
-	* Imports a wallet using the Wallet Import Format (WIF).
-	* @param Params - The required parameters to import the wallet using WIF.
-	* @param OnComplete - The callback function called when the wallet import operation is complete. (Contains a FVyImportWalletWifResponse)
-	*/
-	void ImportWalletWif(const FVyWifWalletImportRequest& Params, const FVyOnImportWalletWifComplete& OnComplete) const;
-	
-	/*
-	* Imports a wallet using a WIF (Wallet Import Format) passphrase.
-	* @param Params - The required parameters to import the wallet using a WIF passphrase.
-	* @param OnComplete - The callback function called when the wallet import operation is complete. (Contains a FVyImportWalletWifPassphraseResponse)
-	*/
-	void ImportWalletWifPassphrase(const FVyWifPassphraseImportRequest& Params, const FVyOnImportWalletWifPassphraseComplete& OnComplete) const;
-	
-	/*
-	* Imports a wallet migration for the application.
-	* @param Params - The required parameters to import the wallet migration.
-	* @param OnComplete - The callback function called when the wallet migration import operation is complete. (Contains a FVyImportWalletMigrationResponse)
-	*/
-	void ImportWalletMigration(const FVyMigrationWalletImportRequest& Params, const FVyOnImportWalletMigrationComplete& OnComplete) const;
-	
-	/*
-	* Resubmits a transaction for processing.
-	* @param Params - The required parameters for resubmitting the transaction.
-	* @param OnComplete - The callback function called when the transaction resubmission operation is complete. (Contains a FVyResubmitTransactionResponse)
-	*/
-	void ResubmitTransaction(const FVyResubmitTransactionRequest& Params, const FVyOnResubmitTransactionComplete& OnComplete) const;
-	
-	/*
-	* Executes a contract transaction.
-	* @param Params - The required parameters for executing the contract transaction.
-	* @param OnComplete - The callback function called when the contract execution is complete. (Contains a FVyExecuteContractResponse)
-	*/
-	void ExecuteContract(const FVyExecuteContractRequest& Params, const FVyOnExecuteContractComplete& OnComplete) const;
-	
-	/*
-	* Transfers gas from one account to another.
-	* @param Params - The required parameters for the gas transfer.
-	* @param OnComplete - The callback function called when the gas transfer operation is complete. (Contains a FVyTransferGasResponse)
-	*/
-	void TransferGas(const FVyTransferGasRequest& Params, const FVyOnTransferGasComplete& OnComplete) const;
-	
-	/*
-	* Transfers multiple tokens in a single transaction.
-	* @param Params - The required parameters for the token transfer.
-	* @param OnComplete - The callback function called when the token transfer operation is complete. (Contains a FVyTransferMultiTokenResponse)
-	*/
-	void TransferMultiToken(const FVyTransferMultiTokenRequest& Params, const FVyOnTransferMultiTokenComplete& OnComplete) const;
-	
-	/*
-	* Transfers a crypto token.
-	* @param Params - The required parameters for the crypto token transfer.
-	* @param OnComplete - The callback function called when the crypto token transfer operation is complete. (Contains a FVyTransferCryptoTokenResponse)
-	*/
-	void TransferCryptoToken(const FVyTransferCryptoTokenRequest& Params, const FVyOnTransferCryptoTokenComplete& OnComplete) const;
-	
-	/*
-	* Transfers native tokens.
-	* @param Params - The required parameters for the token transfer.
-	* @param OnComplete - The callback function called when the token transfer operation is complete. (Contains a FVyTransferNativeTokenResponse)
-	*/
-	void TransferNativeToken(const FVyTransferNativeTokenRequest& Params, const FVyOnTransferNativeTokenComplete& OnComplete) const;
-	
-	/*
-	* Cancels a transaction.
-	* @param Params - The parameters required to cancel the transaction.
-	* @param OnComplete - The callback function called when the transaction cancellation operation is complete. (Contains a FVyCancelTransactionResponse)
-	*/
-	void CancelTransaction(const FVyTransactionCancelRequest& Params, const FVyOnCancelTransactionComplete& OnComplete) const;
-	
-	/*
-	* Signs a transaction using the provided parameters.
-	* @param Params - The required parameters for signing the transaction.
-	* @param OnComplete - The callback function called when the transaction signing operation is complete. (Contains a FVySignTransactionResponse)
-	*/
-	void SignTransaction(const FVySignTransactionRequest& Params, const FVyOnSignTransactionComplete& OnComplete) const;
-	
-	/*
-	* Checks if a signature is valid.
-	* @param Params - The parameters for signature verification.
-	* @param OnComplete - The callback function called when the signature verification is complete. (Contains a FVyIsValidSignatureResponse)
-	*/
-	void IsValidSignature(const FVySignatureVerificationRequest& Params, const FVyOnIsValidSignatureComplete& OnComplete) const;
-	
-	/*
-	* Reads a contract.
-	* @param Params - The required parameters to read the contract.
-	* @param OnComplete - The callback function called when the contract reading operation is complete. (Contains a FVyReadContractResponse)
-	*/
-	void ReadContract(const FVyReadContractRequest& Params, const FVyOnReadContractComplete& OnComplete) const;
-	
-	/*
-	* Updates the security settings of a wallet.
-	* @param Id - The ID of the wallet to update.
-	* @param Params - The parameters for updating the wallet security.
-	* @param OnComplete - The callback function called when the security update operation is complete. (Contains a FVyUpdateSecurityResponse)
-	*/
-	void UpdateSecurity(FString Id, const FVyUpdateWalletSecurityRequest& Params, const FVyOnUpdateSecurityComplete& OnComplete) const;
-	
-	/*
-	* Retrieves information about a specific wallet.
-	* @param Id - The unique identifier of the wallet.
-	* @param Query - The query parameters for retrieving the wallet information.
-	* @param OnComplete - The callback function called when the wallet retrieval operation is complete. (Contains a FVyGetWalletResponse)
-	*/
-	void GetWallet(FString Id, const FVyQuery_GetWallet& Query, const FVyOnGetWalletComplete& OnComplete) const;
-	
-	/*
-	* Updates the metadata of a wallet.
-	* @param Id - The ID of the wallet to update.
-	* @param Params - The parameters to update the wallet metadata.
-	* @param OnComplete - The callback function called when the metadata update operation is complete. (Contains a FVyUpdateMetadataResponse)
-	*/
-	void UpdateMetadata(FString Id, const FVyUpdateWalletMetadataRequest& Params, const FVyOnUpdateMetadataComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the balances of multiple tokens for a specific wallet.
-	* @param WalletId - The ID of the wallet to retrieve the token balances for.
-	* @param Query - The query parameters for retrieving the token balances.
-	* @param OnComplete - The callback function called when the token balance retrieval operation is complete. (Contains a FVyGetMultiTokenBalancesResponse)
-	*/
-	void GetMultiTokenBalances(FString WalletId, const FVyQuery_GetMultiTokenBalances& Query, const FVyOnGetMultiTokenBalancesComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the events associated with a specific wallet.
-	* @param WalletId - The ID of the wallet to retrieve events for.
-	* @param OnComplete - The callback function called when the retrieval of wallet events is complete. (Contains a FVyGetWalletEventsResponse)
-	*/
-	void GetWalletEvents(FString WalletId, const FVyOnGetWalletEventsComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the native balance of a wallet.
-	* @param WalletId - The ID of the wallet to retrieve the balance for.
-	* @param OnComplete - The callback function called when the balance retrieval operation is complete. (Contains a FVyGetNativeBalanceResponse)
-	*/
-	void GetNativeBalance(FString WalletId, const FVyOnGetNativeBalanceComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the balances of crypto tokens for a specific wallet.
-	* @param WalletId - The ID of the wallet to retrieve the token balances for.
-	* @param Query - The query parameters to filter the token balances.
-	* @param OnComplete - The callback function called when the retrieval of token balances is complete. (Contains a FVyGetCryptoTokenBalancesResponse)
-	*/
-	void GetCryptoTokenBalances(FString WalletId, const FVyQuery_GetCryptoTokenBalances& Query, const FVyOnGetCryptoTokenBalancesComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the balance of a specific crypto token in a wallet.
-	* @param WalletId - The ID of the wallet to retrieve the token balance from.
-	* @param Token - The symbol or name of the crypto token to retrieve the balance for.
-	* @param OnComplete - The callback function called when the token balance retrieval operation is complete. (Contains a FVyGetCryptoTokenBalanceResponse)
-	*/
-	void GetCryptoTokenBalance(FString WalletId, FString Token, const FVyOnGetCryptoTokenBalanceComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the balances of multiple tokens for a specific wallet address on a given chain.
-	* @param Chain - The chain on which the tokens are located.
-	* @param WalletAddress - The address of the wallet for which to retrieve the token balances.
-	* @param Query - The query parameters for the token balance retrieval.
-	* @param OnComplete - The callback function called when the token balance retrieval operation is complete. (Contains a FVyGetMultiTokenBalancesByAddressResponse)
-	*/
-	void GetMultiTokenBalancesByAddress(EVyChain Chain, FString WalletAddress, const FVyQuery_GetMultiTokenBalancesByAddress& Query, const FVyOnGetMultiTokenBalancesByAddressComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the native balance of a wallet address on a specific chain.
-	* @param Chain - The chain on which the wallet address exists.
-	* @param WalletAddress - The wallet address for which to retrieve the native balance.
-	* @param OnComplete - The callback function called when the native balance retrieval operation is complete. (Contains a FVyGetNativeBalanceByAddressResponse)
-	*/
-	void GetNativeBalanceByAddress(EVyChain Chain, FString WalletAddress, const FVyOnGetNativeBalanceByAddressComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the balances of crypto tokens for a specific wallet address.
-	* @param Chain - The chain on which the wallet address exists.
-	* @param WalletAddress - The address of the wallet.
-	* @param Query - The query parameters for retrieving the crypto token balances.
-	* @param OnComplete - The callback function called when the retrieval of crypto token balances is complete. (Contains a FVyGetCryptoTokenBalancesByAddressResponse)
-	*/
-	void GetCryptoTokenBalancesByAddress(EVyChain Chain, FString WalletAddress, const FVyQuery_GetCryptoTokenBalancesByAddress& Query, const FVyOnGetCryptoTokenBalancesByAddressComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the balance of a specific crypto token for a given wallet address on a specified chain.
-	* @param Chain - The chain on which the wallet address and token exist.
-	* @param WalletAddress - The address of the wallet for which the token balance is being retrieved.
-	* @param Token - The token for which the balance is being retrieved.
-	* @param OnComplete - The callback function called when the balance retrieval operation is complete. (Contains a FVyGetCryptoTokenBalanceByAddressResponse)
-	*/
-	void GetCryptoTokenBalanceByAddress(EVyChain Chain, FString WalletAddress, FString Token, const FVyOnGetCryptoTokenBalanceByAddressComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the trading pairs for a specific wallet.
-	* @param Id - The identifier of the wallet.
-	* @param OnComplete - The callback function called when the retrieval of trading pairs is complete. (Contains a FVyGetTradingPairsResponse)
-	*/
-	void GetTradingPairs(FString Id, const FVyOnGetTradingPairsComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the balances of all multi-tokens in the wallet.
-	* @param Query - The query parameters for retrieving the multi-token balances.
-	* @param OnComplete - The callback function called when the retrieval of multi-token balances is complete. (Contains a FVyGetAllMultiTokenBalancesResponse)
-	*/
-	void GetAllMultiTokenBalances(const FVyQuery_GetAllMultiTokenBalances& Query, const FVyOnGetAllMultiTokenBalancesComplete& OnComplete) const;
-	
-	/*
-	* Retrieves statistics for clients of the wallet application.
-	* @param Query - The query parameters for retrieving the clients statistics.
-	* @param OnComplete - The callback function called when the retrieval of clients statistics is complete. (Contains a FVyGetClientsStatisticsResponse)
-	*/
-	void GetClientsStatistics(const FVyQuery_GetClientsStatistics& Query, const FVyOnGetClientsStatisticsComplete& OnComplete) const;
-	
-	/*
-	* Checks if a given wallet address is valid for the specified chain.
-	* @param Chain - The chain to validate the wallet address against.
-	* @param WalletAddress - The wallet address to validate.
-	* @param OnComplete - The callback function called when the wallet address validation operation is complete. (Contains a FVyIsValidWalletAddressResponse)
-	*/
-	void IsValidWalletAddress(EVyChain Chain, FString WalletAddress, const FVyOnIsValidWalletAddressComplete& OnComplete) const;
-	
-	/*
-	* Retrieves information about a transaction.
-	* @param Chain - The chain on which the transaction occurred.
-	* @param TransactionHash - The hash of the transaction.
-	* @param Query - The query parameters for retrieving transaction information.
-	* @param OnComplete - The callback function called when the transaction information retrieval is complete. (Contains a FVyGetTransactionInfoResponse)
-	*/
-	void GetTransactionInfo(EVyChain Chain, FString TransactionHash, const FVyQuery_GetTransactionInfo& Query, const FVyOnGetTransactionInfoComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the transaction fees for a specific chain.
-	* @param Chain - The chain for which to retrieve the transaction fees.
-	* @param OnComplete - The callback function called when the transaction fees retrieval operation is complete. (Contains a FVyGetTransactionFeesResponse)
-	*/
-	void GetTransactionFees(EVyChain Chain, const FVyOnGetTransactionFeesComplete& OnComplete) const;
-	
-	/*
-	* Retrieves the exchange rate for a specific query.
-	* @param Query - The query parameters to retrieve the exchange rate.
-	* @param OnComplete - The callback function called when the exchange rate retrieval operation is complete. (Contains a FVyGetExchangeRateResponse)
-	*/
-	void GetExchangeRate(const FVyQuery_GetExchangeRate& Query, const FVyOnGetExchangeRateComplete& OnComplete) const;
-	
-	/*
-	* Retrieves information about a specific blockchain.
-	* @param Chain - The enum value representing the blockchain for which to retrieve information.
-	* @param OnComplete - The callback function called when the blockchain information retrieval operation is complete. (Contains a FVyGetBlockchainInfoResponse)
-	*/
-	void GetBlockchainInfo(EVyChain Chain, const FVyOnGetBlockchainInfoComplete& OnComplete) const;
-	
-	/*
-	* Retrieves a list of supported wallet chains.
-	* @param OnComplete - The callback function called when the retrieval of supported wallet chains is complete. (Contains a FVyGetSupportedWalletChainsResponse)
-	*/
-	void GetSupportedWalletChains(const FVyOnGetSupportedWalletChainsComplete& OnComplete) const;
-	
-	
+
+/**
+* This endpoint is used to check the current health of the **Wallet-API**. It returns the API health status as either **UP** or **DOWN**.
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CheckHealthWalletApi(const FVyOnCheckHealthWalletApiComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves all your users and their information.
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetUsers(const FVyQuery_GetUsers& Query, const FVyOnGetUsersComplete& OnComplete)const;
+
+/**
+* Creates a new user account along with their primary signing method. Users are 
+* unique entities that can own and manage multiple wallets.
+* 
+* **Signing Method Requirements:**
+* - The first signing method must be a six-digit PIN
+* - This PIN serves as the primary authentication method for wallet access
+* - Signing methods are required to authorize transactions and access wallet functions
+* 
+* **User-Wallet Relationship:**
+* - Each user can be associated with multiple wallets
+* - The signing method applies to all wallets owned by the user
+* - Users maintain a single identity across all their associated wallets
+* 
+* This endpoint combines user creation and security setup in a single operation
+* 
+* @param Params - parameters for this operation (FVyCreateUserRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateUser(const FVyCreateUserRequest& Params, const FVyOnCreateUserComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves detailed information for a specific user by their `UUID`.
+* @param UserId - This is the user `ID` whose details you want to fetch.
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetUser(FString UserId, const FVyOnGetUserComplete& OnComplete)const;
+
+/**
+* Updates the reference identifier for a specific user based on the user `UUID`.
+* The reference is a custom identifier that can be used to link users to external systems.
+* 
+* @param UserId - The user `UUID` whose **reference** you want to update.
+* @param Params - parameters for this operation (FVyUpdateUserReferenceRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void UpdateUserReference(FString UserId, const FVyUpdateUserReferenceRequest& Params, const FVyOnUpdateUserReferenceComplete& OnComplete)const;
+
+/**
+* This endpoint deletes a user. All the linked wallets to the user will be inaccessible once the user has been deleted.
+* @param UserId - This is the `UUID` of the user you want to delete.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void DeleteUser(FString UserId, const FVyUserAuth& SigningMethod, const FVyOnComplete& OnComplete)const;
+
+/**
+* This endpoint allows you to create a signing method for a user, whether it's their first or an additional one. The first signing method must always be a six-digit `PIN`, and does not require the `Signing-Method` to be passed in the header. For creating subsequent signing methods like `BIOMETRIC`/`EMERGENCY_CODE`/`PASSWORD`, include an existing valid `Signing-Method` in the request header.
+* @param UserId - This is the `UUID` of user whose **signing method** you want to create.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateSigningMethod_PinRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateSigningMethod_Pin(FString UserId, const FVyUserAuth& SigningMethod, const FVyCreateSigningMethod_PinRequest& Params, const FVyOnCreateSigningMethod_PinComplete& OnComplete)const;
+
+/**
+* This endpoint allows you to create a signing method for a user, whether it's their first or an additional one. The first signing method must always be a six-digit `PIN`, and does not require the `Signing-Method` to be passed in the header. For creating subsequent signing methods like `BIOMETRIC`/`EMERGENCY_CODE`/`PASSWORD`, include an existing valid `Signing-Method` in the request header.
+* @param UserId - This is the `UUID` of user whose **signing method** you want to create.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateSigningMethod_EmergencyCodeRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateSigningMethod_EmergencyCode(FString UserId, const FVyUserAuth& SigningMethod, const FVyCreateSigningMethod_EmergencyCodeRequest& Params, const FVyOnCreateSigningMethod_EmergencyCodeComplete& OnComplete)const;
+
+/**
+* This endpoint allows you to create a signing method for a user, whether it's their first or an additional one. The first signing method must always be a six-digit `PIN`, and does not require the `Signing-Method` to be passed in the header. For creating subsequent signing methods like `BIOMETRIC`/`EMERGENCY_CODE`/`PASSWORD`, include an existing valid `Signing-Method` in the request header.
+* @param UserId - This is the `UUID` of user whose **signing method** you want to create.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateSigningMethod_BiometricRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateSigningMethod_Biometric(FString UserId, const FVyUserAuth& SigningMethod, const FVyCreateSigningMethod_BiometricRequest& Params, const FVyOnCreateSigningMethod_BiometricComplete& OnComplete)const;
+
+/**
+* This endpoint allows you to create a signing method for a user, whether it's their first or an additional one. The first signing method must always be a six-digit `PIN`, and does not require the `Signing-Method` to be passed in the header. For creating subsequent signing methods like `BIOMETRIC`/`EMERGENCY_CODE`/`PASSWORD`, include an existing valid `Signing-Method` in the request header.
+* @param UserId - This is the `UUID` of user whose **signing method** you want to create.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateSigningMethod_PasswordRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateSigningMethod_Password(FString UserId, const FVyUserAuth& SigningMethod, const FVyCreateSigningMethod_PasswordRequest& Params, const FVyOnCreateSigningMethod_PasswordComplete& OnComplete)const;
+
+/**
+* This endpoint is used to update a user's signing method. This can be done, in case the user forgets their PIN. In order to update a signing method, another valid signign method has to be passed in the header.
+* @param UserId - This is the `UUID` of the user whos signing method you want to update.
+* @param SigningMethodId - This is the `UUID` of signing method you want to update.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyUpdateSigningMethodRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void UpdateSigningMethod(FString UserId, FString SigningMethodId, const FVyUserAuth& SigningMethod, const FVyUpdateSigningMethodRequest& Params, const FVyOnUpdateSigningMethodComplete& OnComplete)const;
+
+/**
+* This endpoint is used to delete a user's signing method.
+* @param UserId - This is the `UUID` of the user whos signing method you want to delete.
+* @param SigningMethodId - This is the `UUID` of signing method you want to delete.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void DeleteSigningMethod(FString UserId, FString SigningMethodId, const FVyUserAuth& SigningMethod, const FVyOnComplete& OnComplete)const;
+
+/**
+* This endpoint gets a wallet by id.
+* @param Id - This is the ID of the wallet who's details you want to get.
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetWallet(FString Id, const FVyQuery_GetWallet& Query, const FVyOnGetWalletComplete& OnComplete)const;
+
+/**
+* Updates modifiable metadata properties of an existing wallet. This endpoint 
+* allows you to modify the wallet's description, set primary status, archive/unarchive 
+* the wallet, or update the custom identifier for external system integration
+* 
+* @param Id - This is the `UUID` of the wallet
+* @param Params - parameters for this operation (FVyUpdateWalletRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void UpdateWallet(FString Id, const FVyUpdateWalletRequest& Params, const FVyOnUpdateWalletComplete& OnComplete)const;
+
+/**
+* Retrieves a paginated list of all wallets accessible to your account. This endpoint 
+* supports comprehensive filtering, sorting, and inclusion options to help you find 
+* specific wallets or groups of wallets based on various criteria.
+* 
+* **Key Features:**
+* - Filter by blockchain network, user, or company
+* - Include or exclude archived wallets
+* - Sort results by multiple criteria
+* - Control balance information inclusion for performance
+* - Search by wallet address or custom identifier
+* 
+* Use this endpoint for wallet management dashboards, reporting, or integration 
+* with external systems requiring wallet inventory data.
+* 
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetWallets(const FVyQuery_GetWallets& Query, const FVyOnGetWalletsComplete& OnComplete)const;
+
+/**
+* Creates a new wallet for an existing user with a configured signing method.
+* 
+* **Prerequisites:**
+* - User must be created to which the wallet will be linked
+* - User must have at least one configured signing method (used to authenticate wallet creation)
+* 
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateWalletRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateWallet(const FVyUserAuth& SigningMethod, const FVyCreateWalletRequest& Params, const FVyOnCreateWalletComplete& OnComplete)const;
+
+/**
+* Exports wallet credentials for use in external applications or backup purposes.
+* 
+* **Security Considerations:**
+* - Password-protected keystores are recommended for enhanced security against network attacks
+* - Once exported, private keys are outside our security controls
+* - Compromised keys can result in unauthorized access and potential fund loss
+* 
+* **Important:** Exported credentials grant full wallet access. Store them securely 
+* and never share with untrusted parties.
+* 
+* @param WalletId - This is the `UUID` of the wallet whose keystore/ private key you want to export.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyExportWallet_KeystoreRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ExportWallet_Keystore(FString WalletId, const FVyUserAuth& SigningMethod, const FVyExportWallet_KeystoreRequest& Params, const FVyOnExportWallet_KeystoreComplete& OnComplete)const;
+
+/**
+* Exports wallet credentials for use in external applications or backup purposes.
+* 
+* **Security Considerations:**
+* - Password-protected keystores are recommended for enhanced security against network attacks
+* - Once exported, private keys are outside our security controls
+* - Compromised keys can result in unauthorized access and potential fund loss
+* 
+* **Important:** Exported credentials grant full wallet access. Store them securely 
+* and never share with untrusted parties.
+* 
+* @param WalletId - This is the `UUID` of the wallet whose keystore/ private key you want to export.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyExportWallet_PrivateKeyRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ExportWallet_PrivateKey(FString WalletId, const FVyUserAuth& SigningMethod, const FVyExportWallet_PrivateKeyRequest& Params, const FVyOnExportWallet_PrivateKeyComplete& OnComplete)const;
+
+/**
+* This endpoint is used to import a wallet. Read more about [how to import a wallet](https://docs.venly.io/docs/import-a-wallet).
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyImportWallet_KeyStoreRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ImportWallet_KeyStore(const FVyUserAuth& SigningMethod, const FVyImportWallet_KeyStoreRequest& Params, const FVyOnImportWallet_KeyStoreComplete& OnComplete)const;
+
+/**
+* This endpoint is used to import a wallet. Read more about [how to import a wallet](https://docs.venly.io/docs/import-a-wallet).
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyImportWallet_PrivateKeyRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ImportWallet_PrivateKey(const FVyUserAuth& SigningMethod, const FVyImportWallet_PrivateKeyRequest& Params, const FVyOnImportWallet_PrivateKeyComplete& OnComplete)const;
+
+/**
+* This endpoint is used to import a wallet. Read more about [how to import a wallet](https://docs.venly.io/docs/import-a-wallet).
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyImportWallet_WifRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ImportWallet_Wif(const FVyUserAuth& SigningMethod, const FVyImportWallet_WifRequest& Params, const FVyOnImportWallet_WifComplete& OnComplete)const;
+
+/**
+* This endpoint is used to import a wallet. Read more about [how to import a wallet](https://docs.venly.io/docs/import-a-wallet).
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyImportWallet_MigrationRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ImportWallet_Migration(const FVyUserAuth& SigningMethod, const FVyImportWallet_MigrationRequest& Params, const FVyOnImportWallet_MigrationComplete& OnComplete)const;
+
+/**
+* This endpoint is used to validate whether the format of a wallet address is correct for a specific chain.
+* @param Chain - The blockchain of the wallet
+* @param WalletAddress - The public wallet address of the wallet
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ValidateWallet(EVyChain Chain, FString WalletAddress, const FVyOnValidateWalletComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves all the events related to a wallet by `walletId`. The events can be wallet created, funds transfer, signed signature, etc.
+* @param WalletId - The `UUID` of the wallet
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetWalletEvents(FString WalletId, const FVyOnGetWalletEventsComplete& OnComplete)const;
+
+/**
+* This endpoint gets native balance of a wallet by wallet `UUID`.
+* @param WalletId - `UUID` of the wallet to fetch native balance for
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetNativeBalanceByWalletId(FString WalletId, const FVyOnGetNativeBalanceByWalletIdComplete& OnComplete)const;
+
+/**
+* This endpoint fetches all the ERC20 token balance by wallet `UUID`
+* @param WalletId - `UUID` of the wallet
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetErc20TokensByWalletId(FString WalletId, const FVyQuery_GetErc20TokensByWalletId& Query, const FVyOnGetErc20TokensByWalletIdComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves ERC20 Token balances by wallet `UUID` and token contract address.
+* @param WalletId - `UUID` of the wallet
+* @param Token - Smart contract address of the token for which to retrieve balance information
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetErc20TokenByWalletId(FString WalletId, FString Token, const FVyQuery_GetErc20TokenByWalletId& Query, const FVyOnGetErc20TokenByWalletIdComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves the token assocciations for a Hedera wallet using the wallet address.
+* @param Chain - The blockchain of the wallet. This will be `HEDERA`.
+* @param WalletAddress - The wallet address
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetTokenAssociationsForHedera(FString Chain, FString WalletAddress, const FVyOnGetTokenAssociationsForHederaComplete& OnComplete)const;
+
+/**
+* Retrieves the native token balance for a specific wallet address on the specified 
+* blockchain network. This endpoint returns the current balance in both human-readable 
+* and raw formats, along with token metadata and USD exchange rates when available.
+* 
+* @param Chain - Blockchain network on which to query the wallet balance
+* @param WalletAddress - Public blockchain address of the wallet to query
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetNativeBalanceByWalletAddress(EVyChain Chain, FString WalletAddress, const FVyOnGetNativeBalanceByWalletAddressComplete& OnComplete)const;
+
+/**
+* Retrieves ERC20 token balances for a specific wallet address 
+* on the specified blockchain network. This endpoint returns detailed balance information 
+* including token metadata, exchange rates, and USD valuations when available.
+* 
+* **Filtering Options:**
+* - Query specific tokens by contract address
+* - Show all tokens or only those with non-zero balances
+* - Include or exclude potential spam/scam tokens
+* 
+* @param Chain - Blockchain network on which to query token balances
+* @param WalletAddress - The address of the wallet to fetch token balance for
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetErc20TokensByWalletAddress(EVyChain Chain, FString WalletAddress, const FVyQuery_GetErc20TokensByWalletAddress& Query, const FVyOnGetErc20TokensByWalletAddressComplete& OnComplete)const;
+
+/**
+* This endpoint gets the ERC20 token balance by Wallet `ID`, wallet address, and token address. 
+* @param Chain - Blockchain network on which the token contract is deployed
+* @param WalletAddress - The address of the wallet to fetch token balances for
+* @param Token - Contract address of the token (contract) to fetch the balance for
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetErc20TokenByWalletAddress(EVyChain Chain, FString WalletAddress, FString Token, const FVyQuery_GetErc20TokenByWalletAddress& Query, const FVyOnGetErc20TokenByWalletAddressComplete& OnComplete)const;
+
+/**
+* Retrieves a paginated list of transactions with optional filtering capabilities.
+* 
+* **Features:**
+* - Filter by transaction status
+* - Filter by specific user UUID
+* - Configurable pagination
+* - Flexible sorting options
+* - Optional user details inclusion
+* 
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetTransactions(const FVyQuery_GetTransactions& Query, const FVyOnGetTransactionsComplete& OnComplete)const;
+
+/**
+* Creates a blockchain transaction of any supported type with autogenrating the gas fields.
+* 
+* **Supported Transaction Types:**
+* - Native token transfers
+* - ERC-20 token transfers
+* - NFT transfers (ERC-721, ERC-1155)
+* - Smart contract interactions
+* 
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateTransaction_ContractExecutionRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateTransaction_ContractExecution(const FVyUserAuth& SigningMethod, const FVyCreateTransaction_ContractExecutionRequest& Params, const FVyOnCreateTransaction_ContractExecutionComplete& OnComplete)const;
+
+/**
+* Creates a blockchain transaction of any supported type with autogenrating the gas fields.
+* 
+* **Supported Transaction Types:**
+* - Native token transfers
+* - ERC-20 token transfers
+* - NFT transfers (ERC-721, ERC-1155)
+* - Smart contract interactions
+* 
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateTransaction_GasTransferRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateTransaction_GasTransfer(const FVyUserAuth& SigningMethod, const FVyCreateTransaction_GasTransferRequest& Params, const FVyOnCreateTransaction_GasTransferComplete& OnComplete)const;
+
+/**
+* Creates a blockchain transaction of any supported type with autogenrating the gas fields.
+* 
+* **Supported Transaction Types:**
+* - Native token transfers
+* - ERC-20 token transfers
+* - NFT transfers (ERC-721, ERC-1155)
+* - Smart contract interactions
+* 
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateTransaction_MultiTransferRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateTransaction_MultiTransfer(const FVyUserAuth& SigningMethod, const FVyCreateTransaction_MultiTransferRequest& Params, const FVyOnCreateTransaction_MultiTransferComplete& OnComplete)const;
+
+/**
+* Creates a blockchain transaction of any supported type with autogenrating the gas fields.
+* 
+* **Supported Transaction Types:**
+* - Native token transfers
+* - ERC-20 token transfers
+* - NFT transfers (ERC-721, ERC-1155)
+* - Smart contract interactions
+* 
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateTransaction_NftTransferRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateTransaction_NftTransfer(const FVyUserAuth& SigningMethod, const FVyCreateTransaction_NftTransferRequest& Params, const FVyOnCreateTransaction_NftTransferComplete& OnComplete)const;
+
+/**
+* Creates a blockchain transaction of any supported type with autogenrating the gas fields.
+* 
+* **Supported Transaction Types:**
+* - Native token transfers
+* - ERC-20 token transfers
+* - NFT transfers (ERC-721, ERC-1155)
+* - Smart contract interactions
+* 
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateTransaction_TokenTransferRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateTransaction_TokenTransfer(const FVyUserAuth& SigningMethod, const FVyCreateTransaction_TokenTransferRequest& Params, const FVyOnCreateTransaction_TokenTransferComplete& OnComplete)const;
+
+/**
+* Creates a blockchain transaction of any supported type with autogenrating the gas fields.
+* 
+* **Supported Transaction Types:**
+* - Native token transfers
+* - ERC-20 token transfers
+* - NFT transfers (ERC-721, ERC-1155)
+* - Smart contract interactions
+* 
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateTransaction_TransferRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateTransaction_Transfer(const FVyUserAuth& SigningMethod, const FVyCreateTransaction_TransferRequest& Params, const FVyOnCreateTransaction_TransferComplete& OnComplete)const;
+
+/**
+* Confirms a saved transaction request and prepares it for execution by updating its status 
+* from **SAVED** to **READY**.
+* 
+* **Process flow:**
+* 1. Validates the saved transaction request parameters
+* 2. Calculates and populates gas fees, nonce, and other blockchain-specific fields
+* 3. Updates status to **READY**, making it available for execution
+* 4. Sets expiration time for the confirmed transaction
+* 
+* **When to use:**
+* - After creating a transaction request with `status: "SAVED"`
+* - Before calling the execute endpoint to complete the transaction
+* - When you're ready to finalize gas calculations and network parameters
+* 
+* **Important notes:**
+* - Only works with transaction requests in **SAVED** status
+* - Gas fields will be auto-populated based on current network conditions
+* - The confirmed transaction will have an expiration time after which it cannot be executed
+* 
+* @param Id - UUID of the transaction request to confirm
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyConfirmTransactionRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ConfirmTransaction(FString Id, const FVyUserAuth& SigningMethod, const FVyConfirmTransactionRequest& Params, const FVyOnConfirmTransactionComplete& OnComplete)const;
+
+/**
+* Executes a confirmed transaction request by transaction UUID, by performing the blockchain transaction operation.
+* 
+* **Prerequisites:**
+* - Transaction request must be in **READY** status (use confirm endpoint first)
+* - Transaction must not be expired
+* 
+* **Process:**
+* 1. Validates the transaction request status and expiration
+* 2. Authenticates using provided signing method
+* 3. Signs and broadcasts the transaction to the blockchain network
+* 4. Returns the transaction result with hash and network confirmation
+* 
+* @param Id - UUID of the transaction request to execute
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyExecuteTransactionByUuidRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ExecuteTransactionByUuid(FString Id, const FVyUserAuth& SigningMethod, const FVyExecuteTransactionByUuidRequest& Params, const FVyOnExecuteTransactionByUuidComplete& OnComplete)const;
+
+/**
+* Creates and executes a blockchain transaction of any supported type.
+* 
+* **Supported Transaction Types:**
+* - Native token transfers
+* - ERC-20 token transfers
+* - NFT transfers (ERC-721, ERC-1155)
+* - Smart contract interactions
+* 
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyExecuteTransactionRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ExecuteTransaction(const FVyUserAuth& SigningMethod, const FVyExecuteTransactionRequest& Params, const FVyOnExecuteTransactionComplete& OnComplete)const;
+
+/**
+* Retrieves the current status of a blockchain transaction using its unique hash identifier.
+* 
+* This endpoint queries the specified blockchain network to determine the transaction's current state,
+* such as whether it's pending, confirmed, or failed. The status is fetched directly from the 
+* blockchain's network nodes to ensure accuracy.
+* 
+* **Supported Status Values:**
+* - `PENDING` - Transaction submitted but not yet confirmed
+* - `SUCCEEDED` - Transaction successfully confirmed on blockchain
+* - `FAILED` - Transaction failed during execution
+* - `UNKNOWN` - Status cannot be determined (unsupported chain or invalid hash)
+* 
+* @param Chain - The blockchain of the transaction
+* @param TransactionHash - The transaction hash of the transaction to check the status for
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetTransactionStatus(EVyChain Chain, FString TransactionHash, const FVyQuery_GetTransactionStatus& Query, const FVyOnGetTransactionStatusComplete& OnComplete)const;
+
+/**
+* This endpoint fetches the current fees (for EVM based chains: `gasprice`) for a specific chain
+* @param Chain - The blockchain for which you want to get gas price details
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetGasPrice(EVyChain Chain, const FVyOnGetGasPriceComplete& OnComplete)const;
+
+/**
+* This endpoint retrives all the signature requests, and the results can be filtered by `userId` and signature status.
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetSignatureInfo(const FVyQuery_GetSignatureInfo& Query, const FVyOnGetSignatureInfoComplete& OnComplete)const;
+
+/**
+* Creates and optionally executes cryptographic signatures for blockchain messages and structured data.
+* 
+* **Supported signature types:**
+* - **Message signing**: Plain text message signing using personal_sign method
+* - **EIP-712**: Ethereum typed structured data signing for improved security and usability
+* 
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCreateSignatureRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CreateSignature(const FVyUserAuth& SigningMethod, const FVyCreateSignatureRequest& Params, const FVyOnCreateSignatureComplete& OnComplete)const;
+
+/**
+* Confirms a saved signature request and prepares it for execution by updating its status 
+* from **SAVED** to **READY**.
+* 
+* **Process flow:**
+* 1. Validates the saved signature request parameters
+* 2. For transaction signatures: Calculates and populates gas fees, nonce, and other required fields
+* 3. Updates status to **READY**, making it available for signing
+* 4. Sets expiration time for the confirmed request
+* 
+* @param Id - The UUID of the signature request to mark as READY
+* @param Params - parameters for this operation (FVyConfirmSignatureRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ConfirmSignature(FString Id, const FVyConfirmSignatureRequest& Params, const FVyOnConfirmSignatureComplete& OnComplete)const;
+
+/**
+* Executes a confirmed signature request by performing the cryptographic signing operation. It returns the completed signature in the appropriate format.
+* 
+* **Prerequisites:**
+* - Signature request must be in **READY** status (use confirm endpoint first)
+* 
+* @param Id - UUID of the signature request to execute
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVySignSignatureById_HexSignatureRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void SignSignatureById_HexSignature(FString Id, const FVyUserAuth& SigningMethod, const FVySignSignatureById_HexSignatureRequest& Params, const FVyOnSignSignatureById_HexSignatureComplete& OnComplete)const;
+
+/**
+* Executes a confirmed signature request by performing the cryptographic signing operation. It returns the completed signature in the appropriate format.
+* 
+* **Prerequisites:**
+* - Signature request must be in **READY** status (use confirm endpoint first)
+* 
+* @param Id - UUID of the signature request to execute
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVySignSignatureById_RawSignatureRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void SignSignatureById_RawSignature(FString Id, const FVyUserAuth& SigningMethod, const FVySignSignatureById_RawSignatureRequest& Params, const FVyOnSignSignatureById_RawSignatureComplete& OnComplete)const;
+
+/**
+* Executes a confirmed signature request by performing the cryptographic signing operation. It returns the completed signature in the appropriate format.
+* 
+* **Prerequisites:**
+* - Signature request must be in **READY** status (use confirm endpoint first)
+* 
+* @param Id - UUID of the signature request to execute
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVySignSignatureById_SubmittedAndSignedTransactionSignatureRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void SignSignatureById_SubmittedAndSignedTransactionSignature(FString Id, const FVyUserAuth& SigningMethod, const FVySignSignatureById_SubmittedAndSignedTransactionSignatureRequest& Params, const FVyOnSignSignatureById_SubmittedAndSignedTransactionSignatureComplete& OnComplete)const;
+
+/**
+* Executes a confirmed signature request by performing the cryptographic signing operation. It returns the completed signature in the appropriate format.
+* 
+* **Prerequisites:**
+* - Signature request must be in **READY** status (use confirm endpoint first)
+* 
+* @param Id - UUID of the signature request to execute
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVySignSignatureById_TransactionSignatureRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void SignSignatureById_TransactionSignature(FString Id, const FVyUserAuth& SigningMethod, const FVySignSignatureById_TransactionSignatureRequest& Params, const FVyOnSignSignatureById_TransactionSignatureComplete& OnComplete)const;
+
+/**
+* Transforms a generic signature request into a blockchain-specific signature request 
+* with all necessary parameters populated for the target network.
+* 
+* **Supported operations:**
+* - **Plain Message signing**
+* - **EIP-712 structured data signing**
+* 
+* @param Params - parameters for this operation (FVyBuildSignatureRequest_Eip712Request)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void BuildSignatureRequest_Eip712(const FVyBuildSignatureRequest_Eip712Request& Params, const FVyOnBuildSignatureRequest_Eip712Complete& OnComplete)const;
+
+/**
+* Transforms a generic signature request into a blockchain-specific signature request 
+* with all necessary parameters populated for the target network.
+* 
+* **Supported operations:**
+* - **Plain Message signing**
+* - **EIP-712 structured data signing**
+* 
+* @param Params - parameters for this operation (FVyBuildSignatureRequest_MessageRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void BuildSignatureRequest_Message(const FVyBuildSignatureRequest_MessageRequest& Params, const FVyOnBuildSignatureRequest_MessageComplete& OnComplete)const;
+
+/**
+* Cryptographically verifies that a signature was signed by a specific wallet address for the given message or data.
+* @param Params - parameters for this operation (FVyVerifySignatureRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void VerifySignature(const FVyVerifySignatureRequest& Params, const FVyOnVerifySignatureComplete& OnComplete)const;
+
+/**
+* Retrieves a signature request by its unique identifier, including current status, 
+* metadata, and signing details.
+* 
+* **Returns information about:**
+* - Current signature request status (SAVED, READY, SIGNED, EXPIRED, CANCELED)
+* - Original request parameters and data
+* - Timestamps (created, expires, signed)
+* - Signature results (if completed)
+* - Associated wallet and blockchain network details
+* 
+* @param Id - UUID of the signature request to retrieve
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetSignatureInfoById(FString Id, const FVyOnGetSignatureInfoByIdComplete& OnComplete)const;
+
+/**
+* Cancels a signature request by setting its status to **CANCELED**. This prevents 
+* the signature from being executed and marks it as permanently inactive.
+* 
+* **Cancellation rules:**
+* - Can only cancel requests with status: **SAVED** or **READY**
+* - Cannot cancel already **SIGNED**, **EXPIRED**, or **CANCELED** requests
+* - Action is irreversible - canceled requests cannot be reactivated
+* 
+* @param Id - UUID of the signature request to cancel
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void DeleteSignature(FString Id, const FVyOnComplete& OnComplete)const;
+
+/**
+* This endpoint immediately tries to resubmit a stuck transaction. Sometimes a transaction fails to execute/propagate. This can be due to several factors, for example, the gas price is too low.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyResubmitTransactionRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ResubmitTransaction(const FVyUserAuth& SigningMethod, const FVyResubmitTransactionRequest& Params, const FVyOnResubmitTransactionComplete& OnComplete)const;
+
+/**
+* This endpoint immediately tries to cancel a stuck transaction.
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyCancelTransactionRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void CancelTransaction(const FVyUserAuth& SigningMethod, const FVyCancelTransactionRequest& Params, const FVyOnCancelTransactionComplete& OnComplete)const;
+
+/**
+* This endpoint allows you to read contract functions. This function is only available for EVM-based chains.
+* @param Params - parameters for this operation (FVyReadContractRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void ReadContract(const FVyReadContractRequest& Params, const FVyOnReadContractComplete& OnComplete)const;
+
+/**
+* This endpoint allows you to encode contract functions. This function is only available for EVM-based chains.
+* @param Params - parameters for this operation (FVyEncodeContractRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void EncodeContract(const FVyEncodeContractRequest& Params, const FVyOnEncodeContractComplete& OnComplete)const;
+
+/**
+* This endpoint allows you to decode contract functions. This function is only available for EVM-based chains.
+* @param Params - parameters for this operation (FVyDecodeContractRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void DecodeContract(const FVyDecodeContractRequest& Params, const FVyOnDecodeContractComplete& OnComplete)const;
+
+/**
+* This endpoint is used only when migrating from the old/deprecated wallet management to the new user management. Click [here](https://docs.venly.io/docs/user-management) to read more about user management. It is used to link an existing wallet to a user.
+* @param Id - This is the wallet `ID`
+* @param SigningMethod - The Id and Value of one of the user's registered signing-methods
+* @param Params - parameters for this operation (FVyLinkWalletToUserRequest)
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void LinkWalletToUser(FString Id, const FVyUserAuth& SigningMethod, const FVyLinkWalletToUserRequest& Params, const FVyOnLinkWalletToUserComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves NFTs by wallet `ID`
+* @param WalletId - `ID` of the wallet
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetNftsByWalletId(FString WalletId, const FVyQuery_GetNftsByWalletId& Query, const FVyOnGetNftsByWalletIdComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves NFTs by blockchain.
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetNftBalances(const FVyQuery_GetNftBalances& Query, const FVyOnGetNftBalancesComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves NFTs by blockchain and wallet address.
+* @param Chain - Blockchain to filter by
+* @param WalletAddress - Wallet address to get NFTs
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetNftsByWalletAddress(EVyChain Chain, FString WalletAddress, const FVyQuery_GetNftsByWalletAddress& Query, const FVyOnGetNftsByWalletAddressComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves NFT contract information by blockchain and contract address.
+* @param Chain - The blockchain to filter by
+* @param ContractAddress - The contract address of the NFT
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetNftContract(EVyChain Chain, FString ContractAddress, const FVyQuery_GetNftContract& Query, const FVyOnGetNftContractComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves a specific NFT information by chain, contract address, and the token `ID`.
+* @param Chain - The blockchain to filter by
+* @param ContractAddress - The contract address of the NFT
+* @param TokenId - The token `ID` of the NFT
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetNft(EVyChain Chain, FString ContractAddress, FString TokenId, const FVyOnGetNftComplete& OnComplete)const;
+
+/**
+* This endpoint fetches the wallet that contain a specific NFT. The wallets are filtered by blockchain, contract address of the NFT, and the token `ID`
+* @param Chain - The blockchain to filter by
+* @param ContractAddress - The contract address of the specific NFT
+* @param TokenId - The token `ID` of the NFT
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetWalletsContainingTokenIdFrom(EVyChain Chain, FString ContractAddress, FString TokenId, const FVyQuery_GetWalletsContainingTokenIdFrom& Query, const FVyOnGetWalletsContainingTokenIdFromComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves the token allowances specifically for Hedera chain
+* @param WalletAddress - The public address of the wallet that own tokens
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetTokenAllowancesForHedera(FString WalletAddress, const FVyQuery_GetTokenAllowancesForHedera& Query, const FVyOnGetTokenAllowancesForHederaComplete& OnComplete)const;
+
+/**
+* This endpoint returns the wallet address(es) which contain NFTs from a specific NFT contract address.
+* @param Chain - The blockchain of the NFT
+* @param Address - The contract address of the NFT
+* @param Query - Optional Query Parameters
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetWalletsContainingTokensFrom(FString Chain, FString Address, const FVyQuery_GetWalletsContainingTokensFrom& Query, const FVyOnGetWalletsContainingTokensFromComplete& OnComplete)const;
+
+/**
+* Returns information about a specific blockchain.
+* @param Chain - Select the blockchain to get block information
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetBlockchainInfo(EVyChain Chain, const FVyOnGetBlockchainInfoComplete& OnComplete)const;
+
+/**
+* This endpoint returns all the supported chains by the Wallet-API.
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetSupportedWalletChains(const FVyOnGetSupportedWalletChainsComplete& OnComplete)const;
+
+/**
+* This endpoint retrieves the Venly public key.
+* @param OnComplete - The callback function called when the user preferences retrieval operation is complete.
+*/
+void GetPublicKey(const FVyOnGetPublicKeyComplete& OnComplete)const;
+
 	private:
 	UPROPERTY()
 	UVyCore* VenlyCore;
-	
+
 	const EVyApiEndpoint ApiEndpoint{ EVyApiEndpoint::Wallet };
 };

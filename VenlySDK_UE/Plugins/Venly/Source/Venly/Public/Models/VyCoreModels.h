@@ -14,6 +14,17 @@
 typedef int64 FVyRequestId;
 
 USTRUCT(BlueprintType)
+struct VENLY_API FVyUserAuth
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "Venly") FString Id {};
+	UPROPERTY(BlueprintReadWrite, Category = "Venly") FString Value {};
+
+	FString GetHeaderValue() const;
+};
+
+USTRUCT(BlueprintType)
 struct VENLY_API FVyQuery
 {
 	GENERATED_BODY();
@@ -70,6 +81,12 @@ struct VENLY_API FVyDTO
 
 private:
 	inline static const TMap<FName, FName> EmptyNamesLUT{};
+};
+
+USTRUCT(BlueprintType)
+struct VENLY_API FVyVariantDTO : public FVyDTO
+{
+	GENERATED_BODY()
 };
 
 USTRUCT(BlueprintType, meta=(VyPostSerialize))
@@ -131,6 +148,7 @@ struct VENLY_API FVyRequestData : public FVyDTO
 	UPROPERTY(BlueprintReadOnly, Category = "Venly") FString ContentType {};
 	UPROPERTY(BlueprintReadOnly, Category = "Venly") FVyOptString ContentStr {};
 	UPROPERTY(BlueprintReadOnly, Category = "Venly") FVyOptString SelectPropertyName {};
+	UPROPERTY(BlueprintReadOnly, Category = "Venly") FVyOptString UserAuth {};
 };
 
 USTRUCT(BlueprintType)
@@ -147,7 +165,9 @@ struct VENLY_API FVyRequestContext
 	UPROPERTY(BlueprintReadOnly, Category = "Venly") FString Content{};
 	UPROPERTY(BlueprintReadOnly, Category = "Venly") int32 EndpointId {-1};
 	UPROPERTY(BlueprintReadOnly, Category = "Venly") EVyHttpContentType ContentType { EVyHttpContentType::None };
-	UPROPERTY(BlueprintReadOnly, Category = "Venly") bool RequiresAuth {true};
+	UPROPERTY(BlueprintReadOnly, Category = "Venly") bool RequiresAuth{ true };
+	UPROPERTY(BlueprintReadOnly, Category = "Venly") bool RequiresUserAuth{ false };
+	UPROPERTY(BlueprintReadOnly, Category = "Venly") FVyUserAuth UserAuth {};
 	UPROPERTY(BlueprintReadOnly, Category = "Venly") bool ResponseEnveloped {true};
 	UPROPERTY(BlueprintReadOnly, Category = "Venly") FString SelectPropertyName{};
 	UPROPERTY(BlueprintReadOnly, Category = "Venly") bool UseSelectProperty {false};
@@ -173,6 +193,12 @@ struct VENLY_API FVyRequestContext
 
 	FVyRequestContext()
 	{
+	}
+
+	void SetUserAuth(const FVyUserAuth& _UserAuth)
+	{
+		RequiresUserAuth = true;
+		UserAuth = _UserAuth;
 	}
 
 	void SetEndpointId(int32 _EndpointId)
@@ -255,6 +281,12 @@ struct VENLY_API FVyRequestContext
 		reqData.IsResponseEnveloped = ResponseEnveloped;
 		reqData.ContentType = VyUtils::EnumToString(ContentType);
 		reqData.Environment = Environment == EVyEnvironment::Sandbox ? TEXT("staging") : TEXT("production"); //todo: fix
+
+		if (RequiresUserAuth)
+		{
+			reqData.UserAuth = FVyOptString{ UserAuth.GetHeaderValue() };
+		}
+
 		if(ContentType != EVyHttpContentType::None)
 		{
 			reqData.ContentStr = FVyOptString{ Content };
